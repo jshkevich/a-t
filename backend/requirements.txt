@@ -1,9 +1,49 @@
 fastapi==0.136.1
 pydantic==2.13.4
+# CA-bundle для requests/httpx (скачивание моделей с HuggingFace).
+# 2026.10.19 — версия без скомпрометированных корней eMudhra
+# (https://emudhra.we-have-a-problem.com/).
+certifi==2026.10.19
+# Явный предпросмотр ссылок: HTTP-клиент + MockTransport в тестах.
+httpx==0.28.1
+httpcore==1.0.9
+# Временная загрузка медиа для поиска по содержимому (multipart/form-data).
+python-multipart==0.0.22
 pymorphy3==2.0.6
 pytest==9.0.3
-scikit-learn>=1.2.2
-sentence_transformers==5.1.2
+scikit-learn==1.8.0
+sentence_transformers==6.1.0
+# ВАЖНО (2026-11-07): google/embeddinggemma-2 требует ST >=6.1 и
+# transformers>=5.22 (архитектура embedding_gemma2). На ST 5.1.2 падало
+# `ModuleNotFoundError: sentence_transformers.base`. ST 6.1.0 привязан к
+# transformers>=5.0,<6; GLiNER2 требует transformers<6 — 5.22.2 устраивает
+# обоих (проверено загрузкой GLiNER2, Laya и emotion-пайплайна).
+# Текст грузится через собственный TextEmbedder без torchvision; vision/audio
+# добавляются лениво из того же чекпоинта при явном медиа-поиске.
 spacy==3.8.13
-transformers==4.57.1
+transformers==5.22.2
+# Декодирование фото для мультимодального EmbeddingGemma 2. torchvision и
+# torchcodec не нужны: кадры видео/звук декодирует ffmpeg, обработку делает
+# PIL-процессор из transformers.
+Pillow==13.0.0
+# Категории риска: GLiNER Guard Omni (307M, Apache-2.0, ru+en) — zero-shot
+# классификация по произвольным политикам. gliner2 тянет torch/transformers,
+# которые уже стоят; sentencepiece и protobuf нужны его токенизатору.
+gliner2==2.1.0
+sentencepiece==0.2.2
+protobuf==7.36.2
+huggingface_hub[hf_xet]
+laya==0.3.1
 uvicorn==0.46.0
+accelerate==1.13.0
+# Опция: RISK_LLM_QUANT=nf4 требует bitsandbytes (4-битные веса LLM).
+# В базовый образ не входит: на CPU-сборке он бесполезен, в quality-режиме
+# bf16 быстрее и проверен, а лишний бинарник — лишняя поверхность атаки.
+# Установка: pip install bitsandbytes (0.50.2 проверен с torch 2.14).
+# Без пакета загрузчик честно откатывается на bf16 и пишет предупреждение.
+# bitsandbytes==0.50.2
+# Экспорт отчёта: DOCX (python-docx) и PDF (reportlab). Чистый Python, без
+# системных конвертеров (LibreOffice/wkhtmltopdf) — они весят больше самого
+# приложения. Кириллица в PDF — через TTF из fonts-dejavu-core (см. Dockerfile).
+python-docx==1.2.0
+reportlab==4.4.4

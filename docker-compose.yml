@@ -1,13 +1,61 @@
 # docker-compose.yml
-version: '3.8'
 
 services:
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      args:
+        # Режим сборки torch: CPU по умолчанию, GPU — см. docker-compose.gpu.yml
+        TORCH_INDEX_URL: ${TORCH_INDEX_URL:-https://download.pytorch.org/whl/cpu}
     container_name: my_backend
     ports:
       - "8000:8000"
     restart: always
+    environment:
+      # Все веса HF (Laya ~1 ГБ, эмбеддинги, эмоции) качаются сюда один раз
+      # и переживают пересоздание контейнера (иначе 4-минутная загрузка
+      # Laya повторяется при каждом recreate).
+      - HF_HOME=/hf-cache
+      # Текстовая сводка отчёта (Qwen3-0.6B) сейчас выключена: модель
+      # занимает ~1 ГБ RAM и не влезает в 7.4 ГБ VM вместе с Laya и
+      # GLiNER Guard (контейнер падал по OOM). Вернуть: LLM_ENABLED=1.
+      - LLM_ENABLED=0
+      # Модель идёт только по кандидатам словаря/эмбеддингов. Полный проход
+      # по речи автора на публичной выборке давал 20–33 % ложных категорий:
+      # GLiNER оценивает тему, а не участие автора. Для замера — 1.
+      - RISK_GLINER_SCAN_ALL=0
+      # Основной high-recall поиск сообщений; словарь не является шлюзом.
+      - RISK_DISCOVERY_ENABLED=1
+      - RISK_DISCOVERY_TOP_K=100
+      - RISK_DISCOVERY_GLINER_PER_CATEGORY=0
+      - RISK_VERDICT_ENABLED=1
+      # Experimental A/B channels: defaults остаются baseline. HF-модели
+      # скачиваются только при явном включении.
+      - SENTIMENT_BACKEND=${SENTIMENT_BACKEND:-cedr}
+      - SENTIMENT_MODEL_NAME=${SENTIMENT_MODEL_NAME:-seara/rubert-tiny2-russian-sentiment}
+      - SENTIMENT_MODEL_REVISION=${SENTIMENT_MODEL_REVISION:-}
+      - SEARCH_TEXT_ENABLED=${SEARCH_TEXT_ENABLED:-0}
+      - SEARCH_TEXT_MODEL=${SEARCH_TEXT_MODEL:-Quakeer444/Kasya-embed-150M}
+      - SEARCH_TEXT_MODEL_REVISION=${SEARCH_TEXT_MODEL_REVISION:-}
+      - SEARCH_TEXT_TRUST_REMOTE_CODE=${SEARCH_TEXT_TRUST_REMOTE_CODE:-0}
+      - SEARCH_RERANKER_ENABLED=${SEARCH_RERANKER_ENABLED:-0}
+      - SEARCH_RERANKER_MODEL=${SEARCH_RERANKER_MODEL:-Horizon-Labs/multilingual-reranker-base}
+      - SEARCH_RERANKER_MODEL_REVISION=${SEARCH_RERANKER_MODEL_REVISION:-}
+      # CPU-режим: GLiNER не держим в памяти постоянно (это ~1.2 ГБ), чтобы
+      # ноутбук с 8 ГБ RAM не упирался в OOM. Загрузка на профиль ~30–50 с,
+      # зато Laya и эмбеддинги получают память. GPU-сборка перекрывает это
+      # в docker-compose.gpu.yml.
+      - RISK_GLINER_PRELOAD=0
+      - RISK_GLINER_RELEASE_AFTER_USE=1
+      # Локальная копия Республиканского списка экстремистских материалов.
+      # В репозиторий не входит: в записях есть имена и аккаунты частных лиц.
+      # Собирается внутри контейнера:
+      #   docker compose exec backend python tools/update_restricted_sources.py
+      # Том переживает пересборку образа; без копии сверка честно выключена.
+      - RESTRICTED_SOURCES_PATH=/data/restricted_sources.json
+    volumes:
+      - hf-cache:/hf-cache
+      - restricted-data:/data
     # Если есть .env файл в бэкенде, раскомментируй строку ниже:
     # env_file:
     #   - ./backend/.env
@@ -20,3 +68,7 @@ services:
     depends_on:
       - backend
     restart: always
+
+volumes:
+  hf-cache:
+  restricted-data:

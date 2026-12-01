@@ -1,0 +1,56 @@
+A-T laptop build
+================
+Build date: 2026-11-29
+
+Contents:
+- backend source, tests, tools and synthetic demo generator
+- frontend source, package-lock.json and prebuilt frontend/dist
+- built-in synthetic demo: frontend/src/constants/demo/
+- Docker Compose files for CPU, GPU and quality modes
+- README.md, RUN_CPU.md, RUN_GPU.md, RUN_QUALITY.md
+- AGENTS.md and MODEL_REVIEW_2026-11.md
+
+Synthetic demo:
+- /import -> "Открыть синтетический демо-профиль" for an instant report
+- /import -> "Загрузить демо-экспорт" for the regular import/search path
+- 5 chats, 71 events in the main chat, 66 author text messages
+- all 7 risk-discovery categories and 10 candidate hits
+- demographics, birthday-based age, occupation, locations, timezone,
+  activity, sentiment, style, patterns, keywords, interests, profile history,
+  identifiers, link resources, photo/DOCX/TXT attachments and 83 source groups
+- aggregate sources retain their actual message counts
+- all people, messages, contacts and links are fictional
+
+Report export:
+- /report previews the exact DOCX returned by the backend
+- DOCX download reuses the saved Blob without a second export request
+- risk, contacts, links and resources match the plain-text report
+- phone numbers, birthdays, quotes, legalBasis and probabilistic disclaimers
+  are not written to DOCX/PDF; API and text fallback data remain unchanged
+- PDF is generated on demand from the same profile and document model
+
+Not included:
+- node_modules (installed with npm ci inside Docker build)
+- Hugging Face model weights / hf-cache (downloaded on first run)
+- real Telegram exports, restricted_sources.json and other local/private data
+- Python/Node/test caches, logs, secrets and nested archives
+
+Quick start:
+  docker compose up --build
+
+Then open:
+  Frontend: http://localhost:3000
+  Backend:  http://localhost:8000
+
+For GPU and quality modes see RUN_GPU.md and RUN_QUALITY.md.
+The first build/run requires internet access to download base images and models.
+
+Verification before packaging:
+- backend pytest: 609 passed, 5 warnings
+- frontend Vitest: 138 passed in 21 files
+- frontend production build: success (Vite 8.3.5, 2038 modules)
+- synthetic profile validates against ProfileAnalysisResponse (sources v7)
+- synthetic DOCX/PDF render successfully; privacy and export parity checks pass
+- browser QA: exact DOCX preview, 48 internal source links, no console errors
+- browser DOCX download reused the preview Blob; PDF request returned 200
+- Docker Compose base/GPU/quality config: valid

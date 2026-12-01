@@ -1,0 +1,30 @@
+{"id":"s01","dialogueId":"d01","text":"Наконец-то всё починил!","label":"positive","slice":"short"}
+{"id":"s02","dialogueId":"d01","text":"Спасибо, всё получилось!","label":"positive","slice":"everyday"}
+{"id":"s03","dialogueId":"d01","text":"Отличный день, гулял в парке","label":"positive","slice":"everyday"}
+{"id":"s04","dialogueId":"d02","text":"Очень доволен новой работой","label":"positive","slice":"everyday"}
+{"id":"s05","dialogueId":"d02","text":"Классный фильм, посоветую друзьям","label":"positive","slice":"everyday"}
+{"id":"s06","dialogueId":"d02","text":"Рад встрече, давно не виделись","label":"positive","slice":"short"}
+{"id":"s07","dialogueId":"d03","text":"Ура, сдали экзамен!","label":"positive","slice":"short"}
+{"id":"s08","dialogueId":"d03","text":"Мне нравится этот город","label":"positive","slice":"everyday"}
+{"id":"s09","dialogueId":"d03","text":"Хорошая погода, настроение отличное","label":"positive","slice":"everyday"}
+{"id":"s10","dialogueId":"d04","text":"Спасибо за помощь, выручил","label":"positive","slice":"everyday"}
+{"id":"s11","dialogueId":"d04","text":"Встречаемся завтра в три","label":"neutral","slice":"scheduling"}
+{"id":"s12","dialogueId":"d04","text":"Не могу сегодня, давай завтра","label":"neutral","slice":"scheduling"}
+{"id":"s13","dialogueId":"d05","text":"Отправил документы на почту","label":"neutral","slice":"functional"}
+{"id":"s14","dialogueId":"d05","text":"Во сколько начинается совещание?","label":"neutral","slice":"scheduling"}
+{"id":"s15","dialogueId":"d05","text":"Купил хлеб и молоко","label":"neutral","slice":"everyday"}
+{"id":"s16","dialogueId":"d06","text":"Ссылка на файл в чате","label":"neutral","slice":"functional"}
+{"id":"s17","dialogueId":"d06","text":"Перезвоню через час","label":"neutral","slice":"scheduling"}
+{"id":"s18","dialogueId":"d06","text":"Погода облачная, +10","label":"neutral","slice":"everyday"}
+{"id":"s19","dialogueId":"d07","text":"Номер поезда 122?","label":"neutral","slice":"functional"}
+{"id":"s20","dialogueId":"d07","text":"Ок","label":"neutral","slice":"short"}
+{"id":"s21","dialogueId":"d08","text":"Всё сломалось, очень злюсь","label":"negative","slice":"everyday"}
+{"id":"s22","dialogueId":"d08","text":"Мне плохо и грустно","label":"negative","slice":"short"}
+{"id":"s23","dialogueId":"d08","text":"Ужасный сервис, больше не приду","label":"negative","slice":"everyday"}
+{"id":"s24","dialogueId":"d09","text":"Опоздали на час, это кошмар","label":"negative","slice":"everyday"}
+{"id":"s25","dialogueId":"d09","text":"Разочарован результатом","label":"negative","slice":"short"}
+{"id":"s26","dialogueId":"d09","text":"Боюсь, что не успею","label":"negative","slice":"short"}
+{"id":"s27","dialogueId":"d10","text":"Меня это бесит","label":"negative","slice":"short"}
+{"id":"s28","dialogueId":"d10","text":"Противный день, всё валится из рук","label":"negative","slice":"everyday"}
+{"id":"s29","dialogueId":"d10","text":"Не нравится такая идея","label":"negative","slice":"negation"}
+{"id":"s30","dialogueId":"d10","text":"Спасибо, конечно, сломал всё","label":"negative","slice":"sarcasm"}

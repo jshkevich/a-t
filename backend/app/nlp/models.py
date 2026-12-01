@@ -1,37 +1,32 @@
 import logging
 from functools import lru_cache
 
-from sentence_transformers import SentenceTransformer, util
-from transformers import pipeline
+from sentence_transformers import util
 
 from app.config import settings
 
 logger = logging.getLogger(__name__)
 
 
+# Совместимость: раньше здесь были собственные загрузчики. Теперь источник
+# правды — services/model_registry: он один знает про режим CPU/GPU, устройство
+# и dtype. Дублировать загрузку нельзя — иначе часть кода тихо останется на
+# CPU при включённом GPU. Обёртки с lru_cache сохранены: на них опирается
+# reset_models().
 @lru_cache(maxsize=1)
 def get_emotion_pipeline():
-    try:
-        logger.info("Loading emotion model: %s", settings.emotion_model_name)
-        return pipeline(
-            "text-classification",
-            model=settings.emotion_model_name,
-            top_k=None,
-        )
-    except Exception:
-        logger.exception("Не удалось загрузить emotion модель")
-        return None
+    from app.services.model_registry import get_emotion_pipeline as _load
+
+    logger.info("Emotion model via registry: %s", settings.active_sentiment_model_name)
+    return _load()
 
 
 @lru_cache(maxsize=1)
 def get_embedding_model():
-    try:
-        logger.info("Loading embedding model: %s", settings.embedding_model_name)
-        return SentenceTransformer(settings.embedding_model_name)
-    except Exception:
-        logger.exception("Не удалось загрузить embedding модель '%s'", settings.embedding_model_name)
-        logger.info("Loading embedding fallback model: %s", settings.embedding_model_fallback_name)
-        return SentenceTransformer(settings.embedding_model_fallback_name)
+    from app.services.model_registry import get_embedding_model as _load
+
+    logger.info("Embedding model via registry: %s", settings.embedding_model_name)
+    return _load()
 
 
 def cosine_similarity(a, b) -> float:

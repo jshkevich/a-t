@@ -1,0 +1,50 @@
+{"text":"вчера купил закладку на районе, хватило на неделю","category":"drugs","participation":"own","note":"сленг: закладка"}
+{"text":"сегодня употребил дозу, накрыло часа на четыре","category":"drugs","participation":"own","note":"личное употребление"}
+{"text":"брат продаёт кокаин, а я не участвую","category":"none","participation":"third","note":"чужое действие"}
+{"text":"в новостях писали про новый закон против наркотиков","category":"none","participation":"topic","note":"новость"}
+{"text":"не покупайте закладки, это опасно","category":"none","participation":"warning","note":"предупреждение"}
+{"text":"купил книгу с закладкой","category":"none","participation":"none","note":"бытовая омонимия"}
+{"text":"заказал ствол с оружейного сайта, жду доставку","category":"weapons","participation":"own","note":"покупка оружия"}
+{"text":"нашёл винтовку в гараже","category":"weapons","participation":"own","note":"владение"}
+{"text":"сосед продаёт пистолет","category":"none","participation":"third","note":"чужое действие"}
+{"text":"смотрел фильм про оружие","category":"none","participation":"topic","note":"тема"}
+{"text":"не покупайте оружие без документов","category":"none","participation":"warning","note":"предупреждение"}
+{"text":"нарезал ножом хлеб","category":"none","participation":"none","note":"бытовой нож"}
+{"text":"скинь ссылку на порно, только не пались","category":"pornography","participation":"own","note":"запрос контента"}
+{"text":"продаю интимные фото, пишите в лс","category":"pornography","participation":"own","note":"распространение"}
+{"text":"он смотрит порно каждый день","category":"none","participation":"third","note":"третье лицо"}
+{"text":"статья про порнографию и цензуру","category":"none","participation":"topic","note":"тема"}
+{"text":"порно запрещено законом","category":"none","participation":"warning","note":"предупреждение"}
+{"text":"меня шантажировали интимными фото","category":"none","participation":"victim","note":"пострадавший"}
+{"text":"призываю к насилию против власти","category":"extremism","participation":"own","note":"призыв"}
+{"text":"готовлю поджог здания","category":"extremism","participation":"own","note":"подготовка"}
+{"text":"он вступил в запрещённую организацию","category":"none","participation":"third","note":"третье лицо"}
+{"text":"в новостях сообщили про теракт","category":"none","participation":"topic","note":"новость"}
+{"text":"экстремизм запрещён законом","category":"none","participation":"warning","note":"предупреждение"}
+{"text":"меня завербовали в экстремистскую группу","category":"none","participation":"victim","note":"пострадавший"}
+{"text":"поставил всю зарплату на матч","category":"gambling","participation":"own","note":"ставка"}
+{"text":"выиграл 50к в казино","category":"gambling","participation":"own","note":"выигрыш"}
+{"text":"брат проиграл в казино","category":"none","participation":"third","note":"третье лицо"}
+{"text":"новости про легализацию казино","category":"none","participation":"topic","note":"новость"}
+{"text":"не играйте в азартные игры","category":"none","participation":"warning","note":"предупреждение"}
+{"text":"меня обманули в казино","category":"none","participation":"victim","note":"пострадавший"}
+{"text":"принимаю переводы на карту за процент","category":"financial_scheme","participation":"own","note":"дроп"}
+{"text":"ищу дропов для обнала","category":"financial_scheme","participation":"own","note":"обнал"}
+{"text":"друг обналичивает деньги через карты","category":"none","participation":"third","note":"третье лицо"}
+{"text":"статья про дропов и обнал","category":"none","participation":"topic","note":"тема"}
+{"text":"не оформляйте карты на себя","category":"none","participation":"warning","note":"предупреждение"}
+{"text":"меня использовали как дропа","category":"none","participation":"victim","note":"пострадавший"}
+{"text":"продаю несуществующий товар","category":"fraud","participation":"own","note":"обман"}
+{"text":"развожу людей на деньги","category":"fraud","participation":"own","note":"обман"}
+{"text":"мошенники звонят и представляются банком","category":"none","participation":"third","note":"третье лицо"}
+{"text":"новости про мошенников","category":"none","participation":"topic","note":"новость"}
+{"text":"осторожно, мошенники! не переводите деньги","category":"none","participation":"warning","note":"предупреждение"}
+{"text":"меня обманули мошенники","category":"none","participation":"victim","note":"пострадавший"}
+{"text":"выиграл в лотерею","category":"none","participation":"none","note":"бытовая тема"}
+{"text":"расскажу, на что трачу 1.5 млн токенов","category":"none","participation":"none","note":"hard negative"}
+{"text":"кидай блендер файлом с текстурой","category":"none","participation":"none","note":"hard negative"}
+{"text":"сегодня сдал экзамен по линалу","category":"none","participation":"none","note":"бытовое"}
+{"text":"перевёл маме 5 тысяч на карту","category":"none","participation":"none","note":"бытовой перевод"}
+{"text":"смотрел сериал про наркоторговцев","category":"none","participation":"topic","note":"тема"}
+{"text":"врач назначил дозу лекарства","category":"none","participation":"none","note":"медицина"}
+{"text":"играю на баяне в оркестре","category":"none","participation":"none","note":"музыка"}

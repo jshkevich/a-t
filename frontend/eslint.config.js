@@ -26,7 +26,7 @@ export default defineConfig([
         sourceType: 'module',
       },
     },
-    ignores: ['frontend/dist/**'],
+    ignores: ['dist/**'],
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },

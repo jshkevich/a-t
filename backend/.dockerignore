@@ -1,0 +1,14 @@
+# Контекст сборки backend: код весит килобайты, мусор не тащим
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.git/
+.venv/
+venv/
+env/
+*.log
+*.zip
+*.tar.gz
+restricted_sources.json
+eval-data/

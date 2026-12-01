@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 
-export default function ParticipantsList({ participants, onSelect, onCancel, onSemanticSearch }) {
+export default function ParticipantsList({ participants, subscriptions = [], onSelect, onCancel, onBackToChats = null, busyUser = null }) {
   const [query, setQuery] = useState('');
-  const [semanticQuery, setSemanticQuery] = useState('');
-  const [semanticLoading, setSemanticLoading] = useState(false);
-  const [semanticError, setSemanticError] = useState('');
-  const [semanticResults, setSemanticResults] = useState([]);
+
+  // Пока идёт проверка кэша/запуск анализа, клики по участникам заблокированы:
+  // второй клик раньше запускал второй параллельный запрос. Выбранный
+  // участник подсвечивается и вместо счётчика сообщений показывает стадию.
+  const busy = Boolean(busyUser);
+  const isBusyUser = (id) => busy && String(busyUser.id) === String(id);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -15,107 +17,82 @@ export default function ParticipantsList({ participants, onSelect, onCancel, onS
     ));
   }, [participants, query]);
 
-  const runSemantic = async () => {
-    const q = semanticQuery.trim();
-    if (!q || !onSemanticSearch) return;
-    setSemanticLoading(true);
-    setSemanticError('');
-    try {
-      const resp = await onSemanticSearch(q, 6, 2, 0.25);
-      setSemanticResults(resp?.results ?? []);
-    } catch (e) {
-      setSemanticError(e?.message || 'Не удалось выполнить поиск по чату');
-    } finally {
-      setSemanticLoading(false);
-    }
-  };
-
   return (
     <div className="app-theme center-screen">
-      <div className="card" style={{ width: '100%', maxWidth: '520px' }}>
-        <h2 className="section-title" style={{ margin: '0 0 15px 0', textAlign: 'center' }}>
+      <div className="card picker-card">
+        <h2 className="section-title centered-title">
           Кого будем анализировать?
         </h2>
-        <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px', marginBottom: '10px' }}>
+        <p className="picker-sub">
           Найдено участников: {participants.length} (отсортировано по сообщениям)
         </p>
 
-        <div className="chat-semantic-search">
-          <div className="chat-semantic-search__title">Поиск по всему чату</div>
-          <div className="chat-semantic-search__bar">
-            <input
-              value={semanticQuery}
-              onChange={(e) => setSemanticQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') runSemantic();
-              }}
-              placeholder="Поиск по фразе или слову"
-              className="chat-semantic-search__input"
-            />
-            <button className="secondary-btn chat-semantic-search__btn" onClick={runSemantic} disabled={semanticLoading}>
-              {semanticLoading ? 'Ищу...' : 'Найти'}
-            </button>
+        {busy ? (
+          <div className="picker-busy" role="status" aria-live="polite">
+            <span className="picker-busy__spinner" aria-hidden="true" />
+            Проверяем сохранённый профиль для {busyUser?.name || 'участника'}…
           </div>
-          {semanticError ? <div className="chat-semantic-search__error">{semanticError}</div> : null}
-          {semanticResults.length ? (
-            <div className="chat-semantic-search__results">
-              {semanticResults.map((u) => (
-                <div key={u.userId} className="chat-semantic-search__item">
-                  <div className="chat-semantic-search__item-head">
-                    <div className="chat-semantic-search__who">
-                      <b>{Math.round((u.score ?? 0) * 100)}%</b> {u.name}
-                    </div>
-                    <button className="secondary-btn chat-semantic-search__profile-btn" onClick={() => onSelect(u.userId, u.name)} style={{ width: '60%' }}>
-                      Профилировать
-                    </button>
-                  </div>
-                  {u.matches?.length ? (
-                    <div className="chat-semantic-search__matches">
-                      {u.matches.map((m, idx) => (
-                        <div key={`${u.userId}-${m.messageIndex}-${idx}`} className="chat-semantic-search__match">
-                          <span className="chat-semantic-search__match-score">{Math.round((m.score ?? 0) * 100)}%</span>
-                          <span className="chat-semantic-search__match-text">{m.message}</span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        ) : null}
 
-        <div className="sep" style={{ margin: '14px 0' }} />
+        <div className="sep margin-14" />
 
+        <div className="list-search-label">Быстрый фильтр по имени / ID:</div>
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Поиск по имени или ID..."
-          style={{
-            width: '90%',
-            marginBottom: '12px',
-            padding: '10px 12px',
-            borderRadius: '10px',
-            border: '1px solid var(--card-border)',
-            background: 'var(--bg-secondary)',
-            color: 'var(--text-primary)',
-          }}
+          placeholder="Поиск по имени пользователя..."
+          className="participant-search-input"
         />
 
         <div className="participants-list">
           {filtered.map((user) => (
-            <button key={user.id} className="user-select-btn" onClick={() => onSelect(user.id, user.name)}>
+            <button
+              key={user.id}
+              className={`user-select-btn${isBusyUser(user.id) ? ' user-select-btn--busy' : ''}`}
+              onClick={() => onSelect(user.id, user.name)}
+              disabled={busy}
+              aria-busy={isBusyUser(user.id) || undefined}
+            >
               <div className="user-avatar">{user.name.charAt(0).toUpperCase()}</div>
-              <span>{user.name} ({user.messageCount ?? 0})</span>
+              <div className="user-info">
+                <span className="user-name">{user.name}</span>
+                <span className="user-count">
+                  {isBusyUser(user.id)
+                    ? 'Проверяем сохранённый профиль…'
+                    : `${user.messageCount ?? 0} сообщений`}
+                </span>
+              </div>
+              {isBusyUser(user.id) ? (
+                <span className="user-busy-spinner" aria-hidden="true" />
+              ) : null}
             </button>
           ))}
         </div>
 
-        <button className="secondary-btn" style={{ marginTop: '15px' }} onClick={onCancel}>
-          Отмена
-        </button>
+        {subscriptions && subscriptions.length > 0 ? (
+          <div className="subs-block">
+            <div className="subs-title">Подписки в экспорте (каналы/группы): {subscriptions.length}</div>
+            <div className="subs-chips">
+              {subscriptions.slice(0, 12).map((s) => (
+                <span key={`${s.index}-${s.id}`} className="subs-chip" title={`${s.type} · сообщений: ${s.messageCount}`}>
+                  {s.name}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        <div className="picker-actions">
+          {onBackToChats ? (
+            <button className="secondary-btn flex-1" onClick={onBackToChats}>
+              К выбору чатов
+            </button>
+          ) : null}
+          <button className="secondary-btn flex-1" onClick={onCancel}>
+            Выбрать другой файл
+          </button>
+        </div>
       </div>
     </div>
   );
 }
-

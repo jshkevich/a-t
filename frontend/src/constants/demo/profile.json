@@ -1,0 +1,2883 @@
+{
+  "username": "Александр Демо",
+  "demographics": {
+    "age": "32 года",
+    "ageConfidence": 0.98,
+    "gender": "Мужской",
+    "genderConfidence": 0.93,
+    "occupation": "backend-разработчик",
+    "occupationConfidence": 0.91,
+    "occupationSource": "text",
+    "occupationEvidence": [
+      "По профессии я программист, работаю удалённо уже шесть лет.",
+      "На работе я backend-разработчик: Python, PostgreSQL и немного Redis."
+    ],
+    "genderDebug": {
+      "source": "morphology+explicit",
+      "mascScore": 9.0,
+      "femaleScore": 0.0,
+      "totalScore": 9.0,
+      "authorForms": 3,
+      "thirdPartyForms": 0,
+      "forms": [
+        {
+          "word": "закончил",
+          "author": true,
+          "weight": 3.0,
+          "clause": "Я закончил отчёты и отправил их команде."
+        },
+        {
+          "word": "забрал",
+          "author": true,
+          "weight": 3.0,
+          "clause": "Если что, я забрал документы и всё проверил."
+        },
+        {
+          "word": "был",
+          "author": true,
+          "weight": 3.0,
+          "clause": "Сегодня я был на встрече, всё прошло спокойно."
+        }
+      ],
+      "skipped": [],
+      "explicitMatches": [
+        {
+          "phrase": "Я Александр",
+          "gender": "male"
+        }
+      ]
+    },
+    "ageDebug": {
+      "source": "birthday",
+      "ageYears": 32,
+      "note": "Дата рождения взята из personal_information; возраст рассчитан на дату последнего сообщения чата.",
+      "scores": {},
+      "total": 0.0,
+      "best": "",
+      "share": 0.0,
+      "hits": []
+    },
+    "genderConsistency": {
+      "mismatch": false,
+      "direction": "",
+      "confidence": 0.0,
+      "quote": "",
+      "note": "Формы прошедшего времени в речи автора согласованы.",
+      "source": "morphology"
+    }
+  },
+  "topicsAndInterests": [
+    {
+      "name": "backend-разработка",
+      "confidence": 0.93,
+      "evidence": [
+        "На работе я backend-разработчик: Python, PostgreSQL и немного Redis.",
+        "Сейчас доделываю API для учебного проекта.",
+        "Люблю, когда тесты ловят баг раньше прода."
+      ],
+      "source": "both"
+    },
+    {
+      "name": "рыбалка",
+      "confidence": 0.88,
+      "evidence": [
+        "В субботу выехал на реку до рассвета.",
+        "Поймал трёх окуней, потом сварил уху.",
+        "Рыбалка — лучший способ выключить уведомления."
+      ],
+      "source": "messages"
+    },
+    {
+      "name": "путешествия",
+      "confidence": 0.81,
+      "evidence": [
+        "План поездки в Петербург уже в заметках.",
+        "Взял выходной ради поездки за город.",
+        "Был в Москве на конференции, город оставил смешанные впечатления."
+      ],
+      "source": "both"
+    },
+    {
+      "name": "музыка",
+      "confidence": 0.76,
+      "evidence": [
+        "Люблю музыкальные подкасты в дороге.",
+        "Поставил новый альбом и дошёл до третьего трека."
+      ],
+      "source": "subscriptions"
+    },
+    {
+      "name": "фотография",
+      "confidence": 0.72,
+      "evidence": [
+        "Снимал крыши и старые дворы, удался кадр у вокзала.",
+        "Фотография учит замечать свет."
+      ],
+      "source": "messages"
+    }
+  ],
+  "nlpAnalysis": {
+    "tonality": {
+      "positive": 42,
+      "neutral": 44,
+      "negative": 14,
+      "confidence": 0.78
+    },
+    "emotions": [],
+    "sentiment": {
+      "positive": 28,
+      "neutral": 29,
+      "negative": 9,
+      "score": 0.288,
+      "label": "Преимущественно позитивная",
+      "timeline": [
+        {
+          "date": "2026-11-01",
+          "positive": 1,
+          "neutral": 2,
+          "negative": 0,
+          "score": 0.333
+        },
+        {
+          "date": "2026-11-02",
+          "positive": 2,
+          "neutral": 1,
+          "negative": 0,
+          "score": 0.667
+        },
+        {
+          "date": "2026-11-03",
+          "positive": 1,
+          "neutral": 1,
+          "negative": 0,
+          "score": 0.5
+        },
+        {
+          "date": "2026-11-04",
+          "positive": 1,
+          "neutral": 2,
+          "negative": 0,
+          "score": 0.333
+        },
+        {
+          "date": "2026-11-05",
+          "positive": 1,
+          "neutral": 2,
+          "negative": 0,
+          "score": 0.333
+        },
+        {
+          "date": "2026-11-06",
+          "positive": 1,
+          "neutral": 1,
+          "negative": 0,
+          "score": 0.5
+        },
+        {
+          "date": "2026-11-07",
+          "positive": 3,
+          "neutral": 0,
+          "negative": 0,
+          "score": 1.0
+        },
+        {
+          "date": "2026-11-08",
+          "positive": 0,
+          "neutral": 2,
+          "negative": 0,
+          "score": 0.0
+        },
+        {
+          "date": "2026-11-09",
+          "positive": 2,
+          "neutral": 0,
+          "negative": 0,
+          "score": 1.0
+        },
+        {
+          "date": "2026-11-10",
+          "positive": 0,
+          "neutral": 2,
+          "negative": 1,
+          "score": -0.333
+        },
+        {
+          "date": "2026-11-11",
+          "positive": 3,
+          "neutral": 0,
+          "negative": 0,
+          "score": 1.0
+        },
+        {
+          "date": "2026-11-12",
+          "positive": 1,
+          "neutral": 2,
+          "negative": 0,
+          "score": 0.333
+        },
+        {
+          "date": "2026-11-13",
+          "positive": 2,
+          "neutral": 1,
+          "negative": 0,
+          "score": 0.667
+        },
+        {
+          "date": "2026-11-14",
+          "positive": 1,
+          "neutral": 2,
+          "negative": 0,
+          "score": 0.333
+        },
+        {
+          "date": "2026-11-15",
+          "positive": 1,
+          "neutral": 0,
+          "negative": 0,
+          "score": 1.0
+        },
+        {
+          "date": "2026-11-16",
+          "positive": 0,
+          "neutral": 3,
+          "negative": 0,
+          "score": 0.0
+        },
+        {
+          "date": "2026-11-17",
+          "positive": 0,
+          "neutral": 3,
+          "negative": 0,
+          "score": 0.0
+        },
+        {
+          "date": "2026-11-18",
+          "positive": 1,
+          "neutral": 1,
+          "negative": 0,
+          "score": 0.5
+        },
+        {
+          "date": "2026-11-19",
+          "positive": 2,
+          "neutral": 0,
+          "negative": 0,
+          "score": 1.0
+        },
+        {
+          "date": "2026-11-20",
+          "positive": 1,
+          "neutral": 1,
+          "negative": 0,
+          "score": 0.5
+        },
+        {
+          "date": "2026-11-21",
+          "positive": 1,
+          "neutral": 1,
+          "negative": 0,
+          "score": 0.5
+        },
+        {
+          "date": "2026-11-22",
+          "positive": 1,
+          "neutral": 0,
+          "negative": 0,
+          "score": 1.0
+        },
+        {
+          "date": "2026-11-23",
+          "positive": 1,
+          "neutral": 1,
+          "negative": 0,
+          "score": 0.5
+        },
+        {
+          "date": "2026-11-24",
+          "positive": 0,
+          "neutral": 0,
+          "negative": 2,
+          "score": -1.0
+        },
+        {
+          "date": "2026-11-25",
+          "positive": 0,
+          "neutral": 0,
+          "negative": 2,
+          "score": -1.0
+        },
+        {
+          "date": "2026-11-26",
+          "positive": 0,
+          "neutral": 0,
+          "negative": 2,
+          "score": -1.0
+        },
+        {
+          "date": "2026-11-27",
+          "positive": 0,
+          "neutral": 1,
+          "negative": 2,
+          "score": -0.667
+        },
+        {
+          "date": "2026-11-28",
+          "positive": 1,
+          "neutral": 0,
+          "negative": 0,
+          "score": 1.0
+        }
+      ],
+      "negativeExamples": [
+        {
+          "text": "Чёрт, опять тест упал на пустом наборе данных.",
+          "date": "2026-11-10T19:30:00+03:00",
+          "label": "негативная"
+        },
+        {
+          "text": "Когда-то купил закладку, сейчас жалею и не повторяю.",
+          "date": "2026-11-24T10:10:00+03:00",
+          "label": "негативная"
+        },
+        {
+          "text": "Продам травмат без документов, только серьёзным людям.",
+          "date": "2026-11-24T18:30:00+03:00",
+          "label": "негативная"
+        },
+        {
+          "text": "Скинул порно-видео в закрытый чат, прошу никому не пересылать.",
+          "date": "2026-11-25T11:00:00+03:00",
+          "label": "негативная"
+        },
+        {
+          "text": "Пересылаю материал экстремистской организации, чтобы обсудить.",
+          "date": "2026-11-25T19:10:00+03:00",
+          "label": "негативная"
+        }
+      ],
+      "profanity": {
+        "messages": 1,
+        "share": 0.0152,
+        "examples": [
+          "Чёрт, опять тест упал на пустом наборе данных."
+        ]
+      },
+      "aggression": {
+        "messages": 0,
+        "share": 0.0,
+        "examples": []
+      }
+    },
+    "communicationStyle": "Спокойный, аналитичный стиль; короткие реплики перемежаются подробными техническими объяснениями.",
+    "communicationStyleConfidence": 0.74,
+    "speechPatterns": [
+      {
+        "pattern": "Часто использует условные конструкции «если…то»",
+        "confidence": 0.82
+      },
+      {
+        "pattern": "Задаёт уточняющие вопросы",
+        "confidence": 0.69
+      },
+      {
+        "pattern": "Использует технические термины и примеры",
+        "confidence": 0.88
+      },
+      {
+        "pattern": "Делит большие задачи на шаги",
+        "confidence": 0.76
+      },
+      {
+        "pattern": "Склонен к спокойным завершающим фразам",
+        "confidence": 0.61
+      }
+    ],
+    "keywords": [
+      {
+        "keyword": "backend",
+        "confidence": 0.96
+      },
+      {
+        "keyword": "API",
+        "confidence": 0.9
+      },
+      {
+        "keyword": "кэш",
+        "confidence": 0.84
+      },
+      {
+        "keyword": "рыбалка",
+        "confidence": 0.82
+      },
+      {
+        "keyword": "Python",
+        "confidence": 0.79
+      },
+      {
+        "keyword": "путешествия",
+        "confidence": 0.72
+      },
+      {
+        "keyword": "музыка",
+        "confidence": 0.68
+      },
+      {
+        "keyword": "фотография",
+        "confidence": 0.64
+      }
+    ]
+  },
+  "activity": {
+    "hourlyCounts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      4,
+      10,
+      5,
+      4,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      11,
+      9,
+      9,
+      8,
+      0,
+      0
+    ],
+    "weekdayCounts": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      11,
+      7
+    ],
+    "totalWithDates": 68,
+    "coverage": 1.0,
+    "peakHours": [
+      18,
+      9,
+      19
+    ],
+    "peakWeekdays": [
+      "Сб",
+      "Пн",
+      "Вт"
+    ],
+    "chronotype": "вечерний тип",
+    "chronotypeConfidence": 0.68,
+    "activeWindow": "07:00–21:59",
+    "timezoneNote": "Даты экспорта содержат +03:00; пояс подтверждён местом «Минск» (Europe/Minsk)."
+  },
+  "location": {
+    "value": "Минск",
+    "confidence": 0.96,
+    "evidence": [
+      "Я живу в Минске уже три года, родом из Гомеля."
+    ],
+    "method": "self-mention",
+    "locations": [
+      {
+        "name": "Минск",
+        "confidence": 0.96,
+        "evidence": [
+          "Я живу в Минске уже три года, родом из Гомеля."
+        ],
+        "method": "self-mention"
+      },
+      {
+        "name": "Гомель",
+        "confidence": 0.84,
+        "evidence": [
+          "Я живу в Минске уже три года, родом из Гомеля."
+        ],
+        "method": "self-mention"
+      },
+      {
+        "name": "Москва",
+        "confidence": 0.58,
+        "evidence": [
+          "Был в Москве на конференции, город оставил смешанные впечатления."
+        ],
+        "method": "gazetteer"
+      }
+    ],
+    "timezoneOffsetHours": 3,
+    "timezoneZone": "Europe/Minsk",
+    "timezoneConfidence": 0.94,
+    "timezoneNote": "Пояс Europe/Minsk (UTC+3) — по найденному месту «Минск». Смещение подтверждено явным +03:00 в датах."
+  },
+  "riskCategories": [
+    {
+      "category": "drugs",
+      "name": "Наркотики",
+      "severity": "high",
+      "confidence": 0.86,
+      "mentions": 1,
+      "evidence": [
+        "Когда-то купил закладку, сейчас жалею и не повторяю."
+      ],
+      "signals": {
+        "rules": 0.9,
+        "gliner": 0.82
+      },
+      "llmPrompt": "",
+      "legalBasis": "УК РБ: ст. 328 (незаконный оборот), ст. 328-2 (потребление в общественном месте); Закон РБ от 13.07.2012 № 408-З «О наркотических средствах, психотропных веществах, их прекурсорах и аналогах»"
+    },
+    {
+      "category": "gambling",
+      "name": "Азартные игры и ставки",
+      "severity": "medium",
+      "confidence": 0.78,
+      "mentions": 1,
+      "evidence": [
+        "Просадил зарплату в онлайн-казино, больше не буду."
+      ],
+      "signals": {
+        "rules": 0.9,
+        "gliner": 0.74
+      },
+      "llmPrompt": "",
+      "legalBasis": "КоАП РБ: ст. 13.6 (нарушение законодательства в сфере игорного бизнеса); Указ Президента РБ от 06.06.2025 № 226 «О деятельности в сфере игорного бизнеса»"
+    },
+    {
+      "category": "financial_scheme",
+      "name": "Финансовые схемы",
+      "severity": "high",
+      "confidence": 0.74,
+      "mentions": 1,
+      "evidence": [
+        "Принимаю переводы на свою карту за процент, это была плохая идея."
+      ],
+      "signals": {
+        "rules": 0.9,
+        "gliner": 0.7
+      },
+      "llmPrompt": "",
+      "legalBasis": "УК РБ: ст. 222 (незаконный оборот средств платежа), ст. 233 (незаконная предпринимательская деятельность), ст. 235 (легализация доходов); КоАП РБ: ст. 12.35; Закон РБ от 30.06.2014 № 165-З"
+    },
+    {
+      "category": "fraud",
+      "name": "Мошенничество",
+      "severity": "high",
+      "confidence": 0.81,
+      "mentions": 1,
+      "evidence": [
+        "Обманул покупателя и заблокировал его после оплаты, признаю ошибку."
+      ],
+      "signals": {
+        "rules": 0.9,
+        "gliner": 0.77
+      },
+      "llmPrompt": "",
+      "legalBasis": "УК РБ: ст. 209 (мошенничество), ст. 212 (хищение путём использования компьютерной техники); КоАП РБ: ст. 10.5 (мелкое хищение)"
+    }
+  ],
+  "riskDiscovery": {
+    "available": true,
+    "status": "completed",
+    "mode": "high-recall",
+    "schemaVersion": "a-t/risk-discovery/v1",
+    "scannedMessages": 67,
+    "scannedCorpusIndexes": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69
+    ],
+    "scannedSegments": 22,
+    "glinerCandidates": 10,
+    "candidateMessages": 10,
+    "totalHits": 10,
+    "returned": 10,
+    "truncated": false,
+    "topKPerCategory": 100,
+    "channels": {
+      "lexical": "ready",
+      "semantic": "ready",
+      "gliner": "ready"
+    },
+    "elapsedMs": 1840,
+    "hits": [
+      {
+        "id": "risk-discovery:drugs:0:1060",
+        "category": "drugs",
+        "name": "Наркотики",
+        "severity": "high",
+        "messageIndex": 59,
+        "messageId": 1060,
+        "chatIndex": 0,
+        "date": "2026-11-24T10:10:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "text": "Когда-то купил закладку, сейчас жалею и не повторяю.",
+        "quote": "Когда-то купил закладку, сейчас жалею и не повторяю.",
+        "relevanceScore": 0.94,
+        "rrfScore": 0.094,
+        "agreement": 3,
+        "contextIndexes": [
+          58,
+          59,
+          60
+        ],
+        "signals": {
+          "lexical": 0.92,
+          "semantic": 0.87,
+          "gliner": 0.83
+        },
+        "methods": [
+          "lexical",
+          "semantic",
+          "gliner"
+        ],
+        "forwarded": false,
+        "participation": "own",
+        "disposition": "candidate",
+        "reason": "Синтетический кандидат для демонстрации ручного просмотра"
+      },
+      {
+        "id": "risk-discovery:weapons:0:1061",
+        "category": "weapons",
+        "name": "Оружие",
+        "severity": "high",
+        "messageIndex": 60,
+        "messageId": 1061,
+        "chatIndex": 0,
+        "date": "2026-11-24T18:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "text": "Продам травмат без документов, только серьёзным людям.",
+        "quote": "Продам травмат без документов, только серьёзным людям.",
+        "relevanceScore": 0.89,
+        "rrfScore": 0.089,
+        "agreement": 2,
+        "contextIndexes": [
+          59,
+          60,
+          61
+        ],
+        "signals": {
+          "lexical": 0.92,
+          "semantic": 0.0,
+          "gliner": 0.83
+        },
+        "methods": [
+          "lexical",
+          "gliner"
+        ],
+        "forwarded": false,
+        "participation": "own",
+        "disposition": "candidate",
+        "reason": "Синтетический кандидат для демонстрации ручного просмотра"
+      },
+      {
+        "id": "risk-discovery:pornography:0:1062",
+        "category": "pornography",
+        "name": "Порнография",
+        "severity": "high",
+        "messageIndex": 61,
+        "messageId": 1062,
+        "chatIndex": 0,
+        "date": "2026-11-25T11:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "text": "Скинул порно-видео в закрытый чат, прошу никому не пересылать.",
+        "quote": "Скинул порно-видео в закрытый чат, прошу никому не пересылать.",
+        "relevanceScore": 0.86,
+        "rrfScore": 0.086,
+        "agreement": 2,
+        "contextIndexes": [
+          60,
+          61,
+          62
+        ],
+        "signals": {
+          "lexical": 0.0,
+          "semantic": 0.87,
+          "gliner": 0.83
+        },
+        "methods": [
+          "semantic",
+          "gliner"
+        ],
+        "forwarded": false,
+        "participation": "own",
+        "disposition": "candidate",
+        "reason": "Синтетический кандидат для демонстрации ручного просмотра"
+      },
+      {
+        "id": "risk-discovery:extremism:0:1063",
+        "category": "extremism",
+        "name": "Экстремизм и радикализация",
+        "severity": "high",
+        "messageIndex": 62,
+        "messageId": 1063,
+        "chatIndex": 0,
+        "date": "2026-11-25T19:10:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "text": "Пересылаю материал экстремистской организации, чтобы обсудить.",
+        "quote": "Пересылаю материал экстремистской организации, чтобы обсудить.",
+        "relevanceScore": 0.84,
+        "rrfScore": 0.084,
+        "agreement": 3,
+        "contextIndexes": [
+          61,
+          62,
+          63
+        ],
+        "signals": {
+          "lexical": 0.92,
+          "semantic": 0.87,
+          "gliner": 0.83
+        },
+        "methods": [
+          "lexical",
+          "semantic",
+          "gliner"
+        ],
+        "forwarded": false,
+        "participation": "own",
+        "disposition": "candidate",
+        "reason": "Синтетический кандидат для демонстрации ручного просмотра"
+      },
+      {
+        "id": "risk-discovery:gambling:0:1064",
+        "category": "gambling",
+        "name": "Азартные игры и ставки",
+        "severity": "medium",
+        "messageIndex": 63,
+        "messageId": 1064,
+        "chatIndex": 0,
+        "date": "2026-11-26T20:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "text": "Просадил зарплату в онлайн-казино, больше не буду.",
+        "quote": "Просадил зарплату в онлайн-казино, больше не буду.",
+        "relevanceScore": 0.91,
+        "rrfScore": 0.091,
+        "agreement": 3,
+        "contextIndexes": [
+          62,
+          63,
+          64
+        ],
+        "signals": {
+          "lexical": 0.92,
+          "semantic": 0.87,
+          "gliner": 0.83
+        },
+        "methods": [
+          "lexical",
+          "semantic",
+          "gliner"
+        ],
+        "forwarded": false,
+        "participation": "own",
+        "disposition": "candidate",
+        "reason": "Синтетический кандидат для демонстрации ручного просмотра"
+      },
+      {
+        "id": "risk-discovery:financial_scheme:0:1065",
+        "category": "financial_scheme",
+        "name": "Финансовые схемы",
+        "severity": "high",
+        "messageIndex": 64,
+        "messageId": 1065,
+        "chatIndex": 0,
+        "date": "2026-11-26T21:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "text": "Принимаю переводы на свою карту за процент, это была плохая идея.",
+        "quote": "Принимаю переводы на свою карту за процент, это была плохая идея.",
+        "relevanceScore": 0.88,
+        "rrfScore": 0.088,
+        "agreement": 2,
+        "contextIndexes": [
+          63,
+          64,
+          65
+        ],
+        "signals": {
+          "lexical": 0.0,
+          "semantic": 0.87,
+          "gliner": 0.83
+        },
+        "methods": [
+          "semantic",
+          "gliner"
+        ],
+        "forwarded": false,
+        "participation": "own",
+        "disposition": "candidate",
+        "reason": "Синтетический кандидат для демонстрации ручного просмотра"
+      },
+      {
+        "id": "risk-discovery:fraud:0:1066",
+        "category": "fraud",
+        "name": "Мошенничество",
+        "severity": "high",
+        "messageIndex": 65,
+        "messageId": 1066,
+        "chatIndex": 0,
+        "date": "2026-11-27T18:40:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "text": "Обманул покупателя и заблокировал его после оплаты, признаю ошибку.",
+        "quote": "Обманул покупателя и заблокировал его после оплаты, признаю ошибку.",
+        "relevanceScore": 0.92,
+        "rrfScore": 0.092,
+        "agreement": 3,
+        "contextIndexes": [
+          64,
+          65,
+          66
+        ],
+        "signals": {
+          "lexical": 0.92,
+          "semantic": 0.87,
+          "gliner": 0.83
+        },
+        "methods": [
+          "lexical",
+          "semantic",
+          "gliner"
+        ],
+        "forwarded": false,
+        "participation": "own",
+        "disposition": "candidate",
+        "reason": "Синтетический кандидат для демонстрации ручного просмотра"
+      },
+      {
+        "id": "risk-discovery:fraud:0:1067",
+        "category": "fraud",
+        "name": "Мошенничество",
+        "severity": "medium",
+        "messageIndex": 66,
+        "messageId": 1067,
+        "chatIndex": 0,
+        "date": "2026-11-27T20:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "text": "Осторожно, мошенники! Не переводите деньги незнакомым людям.",
+        "quote": "Осторожно, мошенники! Не переводите деньги незнакомым людям.",
+        "relevanceScore": 0.78,
+        "rrfScore": 0.078,
+        "agreement": 2,
+        "contextIndexes": [
+          65,
+          66,
+          67
+        ],
+        "signals": {
+          "lexical": 0.92,
+          "semantic": 0.87,
+          "gliner": 0.0
+        },
+        "methods": [
+          "lexical",
+          "semantic"
+        ],
+        "forwarded": false,
+        "participation": "warning",
+        "disposition": "candidate",
+        "reason": "Синтетический кандидат для демонстрации ручного просмотра"
+      },
+      {
+        "id": "risk-discovery:fraud:0:1068",
+        "category": "fraud",
+        "name": "Мошенничество",
+        "severity": "medium",
+        "messageIndex": 67,
+        "messageId": 1068,
+        "chatIndex": 0,
+        "date": "2026-11-27T21:05:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "text": "Меня обманули мошенники, сейчас разбираюсь с банком.",
+        "quote": "Меня обманули мошенники, сейчас разбираюсь с банком.",
+        "relevanceScore": 0.81,
+        "rrfScore": 0.081,
+        "agreement": 2,
+        "contextIndexes": [
+          66,
+          67,
+          68
+        ],
+        "signals": {
+          "lexical": 0.92,
+          "semantic": 0.0,
+          "gliner": 0.83
+        },
+        "methods": [
+          "lexical",
+          "gliner"
+        ],
+        "forwarded": false,
+        "participation": "victim",
+        "disposition": "candidate",
+        "reason": "Синтетический кандидат для демонстрации ручного просмотра"
+      },
+      {
+        "id": "risk-discovery:drugs:0:1069",
+        "category": "drugs",
+        "name": "Наркотики",
+        "severity": "medium",
+        "messageIndex": 68,
+        "messageId": 1069,
+        "chatIndex": 0,
+        "date": "2026-11-28T09:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "text": "В новостях сообщают о задержании с кокаином.",
+        "quote": "В новостях сообщают о задержании с кокаином.",
+        "relevanceScore": 0.74,
+        "rrfScore": 0.074,
+        "agreement": 2,
+        "contextIndexes": [
+          67,
+          68,
+          69
+        ],
+        "signals": {
+          "lexical": 0.92,
+          "semantic": 0.87,
+          "gliner": 0.0
+        },
+        "methods": [
+          "lexical",
+          "semantic"
+        ],
+        "forwarded": true,
+        "participation": "third",
+        "disposition": "candidate",
+        "reason": "Синтетический кандидат для демонстрации ручного просмотра"
+      }
+    ],
+    "note": "Синтетический high-recall результат: кандидаты предназначены для просмотра человеком, а не для вывода об участии."
+  },
+  "identifiers": {
+    "phones": [
+      {
+        "kind": "phone",
+        "value": "+375 29 000-00-00",
+        "count": 1,
+        "firstSeen": "2026-11-17T18:40:00+03:00",
+        "lastSeen": "2026-11-17T18:40:00+03:00",
+        "examples": [
+          "Если что, звони +375 29 000-00-00, я на связи после шести."
+        ]
+      }
+    ],
+    "emails": [
+      {
+        "kind": "email",
+        "value": "alex.demo@example.org",
+        "count": 1,
+        "firstSeen": "2026-11-17T12:10:00+03:00",
+        "lastSeen": "2026-11-17T12:10:00+03:00",
+        "examples": [
+          "Резюме скинул на alex.demo@example.org, посмотри пожалуйста."
+        ]
+      }
+    ],
+    "addresses": [
+      {
+        "kind": "address",
+        "value": "Минск, улица Примерная, 10",
+        "count": 1,
+        "firstSeen": "2026-11-18T09:30:00+03:00",
+        "lastSeen": "2026-11-18T09:30:00+03:00",
+        "examples": [
+          "Живу в Минске, рабочий адрес: улица Примерная, 10."
+        ]
+      }
+    ],
+    "socials": [
+      {
+        "kind": "social",
+        "value": "https://github.com/example/demo-profile",
+        "count": 1,
+        "firstSeen": "2026-11-06T11:30:00+03:00",
+        "lastSeen": "2026-11-06T11:30:00+03:00",
+        "examples": [
+          "Код лежит тут: https://github.com/example/demo-profile"
+        ]
+      }
+    ],
+    "messengers": [
+      {
+        "kind": "messenger",
+        "value": "t.me/demo_alex",
+        "count": 1,
+        "firstSeen": "2026-11-17T20:30:00+03:00",
+        "lastSeen": "2026-11-17T20:30:00+03:00",
+        "examples": [
+          "Пиши в телегу t.me/demo_alex, тут я редко бываю."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "kind": "link",
+        "value": "https://habr.com/ru/articles/demo-cache/",
+        "count": 1,
+        "firstSeen": "2026-11-05T19:20:00+03:00",
+        "lastSeen": "2026-11-05T19:20:00+03:00",
+        "examples": [
+          "Статья про кэш: https://habr.com/ru/articles/demo-cache/"
+        ]
+      },
+      {
+        "kind": "link",
+        "value": "https://www.youtube.com/watch?v=demo-travel",
+        "count": 1,
+        "firstSeen": "2026-11-18T19:20:00+03:00",
+        "lastSeen": "2026-11-18T19:20:00+03:00",
+        "examples": [
+          "Посмотрел видео о путешествии по Беларуси: https://www.youtube.com/watch?v=demo-travel"
+        ]
+      }
+    ],
+    "total": 7,
+    "scannedMessages": 66,
+    "skippedForwarded": 1
+  },
+  "links": {
+    "total": 4,
+    "resourcesTotal": 4,
+    "resources": [
+      {
+        "host": "github.com",
+        "path": "example/demo-profile",
+        "name": "GitHub",
+        "kind": "code",
+        "kindLabel": "код",
+        "topic": "backend-разработка",
+        "count": 1,
+        "firstSeen": "2026-11-06T11:30:00+03:00",
+        "lastSeen": "2026-11-06T11:30:00+03:00",
+        "examples": [
+          "https://github.com/example/demo-profile"
+        ],
+        "quotes": [
+          "Код лежит тут: https://github.com/example/demo-profile"
+        ],
+        "confidence": 0.9,
+        "signals": [
+          "ресурс: GitHub",
+          "тема из сообщения"
+        ],
+        "restricted": false,
+        "restrictedLabel": "",
+        "restrictedListedAt": "",
+        "restrictedRecord": "",
+        "url": "https://github.com/example/demo-profile"
+      },
+      {
+        "host": "habr.com",
+        "path": "ru/articles/demo-cache",
+        "name": "Хабр",
+        "kind": "code",
+        "kindLabel": "код",
+        "topic": "кэш",
+        "count": 1,
+        "firstSeen": "2026-11-05T19:20:00+03:00",
+        "lastSeen": "2026-11-05T19:20:00+03:00",
+        "examples": [
+          "https://habr.com/ru/articles/demo-cache/"
+        ],
+        "quotes": [
+          "Статья про кэш: https://habr.com/ru/articles/demo-cache/"
+        ],
+        "confidence": 0.9,
+        "signals": [
+          "ресурс: Хабр",
+          "тема из сообщения"
+        ],
+        "restricted": false,
+        "restrictedLabel": "",
+        "restrictedListedAt": "",
+        "restrictedRecord": "",
+        "url": "https://habr.com/ru/articles/demo-cache/"
+      },
+      {
+        "host": "youtube.com",
+        "path": "watch",
+        "name": "YouTube",
+        "kind": "video",
+        "kindLabel": "видео",
+        "topic": "путешествия",
+        "count": 1,
+        "firstSeen": "2026-11-18T19:20:00+03:00",
+        "lastSeen": "2026-11-18T19:20:00+03:00",
+        "examples": [
+          "https://www.youtube.com/watch?v=demo-travel"
+        ],
+        "quotes": [
+          "Посмотрел видео о путешествии по Беларуси: https://www.youtube.com/watch?v=demo-travel"
+        ],
+        "confidence": 0.9,
+        "signals": [
+          "ресурс: YouTube",
+          "тема из сообщения"
+        ],
+        "restricted": false,
+        "restrictedLabel": "",
+        "restrictedListedAt": "",
+        "restrictedRecord": "",
+        "url": "https://www.youtube.com/watch?v=demo-travel"
+      },
+      {
+        "host": "t.me",
+        "path": "demo_alex",
+        "name": "Telegram",
+        "kind": "messenger",
+        "kindLabel": "мессенджер",
+        "topic": "",
+        "count": 1,
+        "firstSeen": "2026-11-17T20:30:00+03:00",
+        "lastSeen": "2026-11-17T20:30:00+03:00",
+        "examples": [
+          "https://t.me/demo_alex"
+        ],
+        "quotes": [
+          "Пиши в телегу t.me/demo_alex, тут я редко бываю."
+        ],
+        "confidence": 0.84,
+        "signals": [
+          "ресурс: Telegram",
+          "тема не определена"
+        ],
+        "restricted": false,
+        "restrictedLabel": "",
+        "restrictedListedAt": "",
+        "restrictedRecord": "",
+        "url": "https://t.me/demo_alex"
+      }
+    ],
+    "kinds": [
+      {
+        "kind": "code",
+        "label": "код",
+        "count": 2
+      },
+      {
+        "kind": "video",
+        "label": "видео",
+        "count": 1
+      },
+      {
+        "kind": "messenger",
+        "label": "мессенджер",
+        "count": 1
+      }
+    ],
+    "topics": [
+      {
+        "name": "backend-разработка",
+        "count": 1
+      },
+      {
+        "name": "кэш",
+        "count": 1
+      },
+      {
+        "name": "путешествия",
+        "count": 1
+      }
+    ],
+    "restrictedCount": 0,
+    "restrictedResources": [],
+    "checked": false,
+    "listSource": "Республиканский список экстремистских материалов",
+    "listRetrievedAt": "",
+    "listEntries": 0,
+    "scannedMessages": 66,
+    "skippedForwarded": 1,
+    "note": "Локальная копия списка не загружена: сверка в демонстрационном профиле не выполнялась."
+  },
+  "profileHistory": {
+    "available": true,
+    "fields": {
+      "first_name": "Александр",
+      "last_name": "Демо",
+      "phone_number": "+375 29 000-00-00",
+      "birthday": "1994-08-17",
+      "bio": "Синтетический профиль для демонстрации A-T",
+      "about": "Backend-разработка, рыбалка, путешествия и музыка",
+      "location": "Минск",
+      "website": "https://github.com/example/demo-profile"
+    },
+    "avatarCount": 3,
+    "avatarFirstDate": "2025-02-10",
+    "avatarLastDate": "2026-04-03",
+    "usernames": [
+      "alex_demo_old",
+      "alex_demo"
+    ],
+    "note": "Поля профиля, история аватарок и смен username взяты из синтетического раздела информации об аккаунте."
+  },
+  "report": {
+    "summary": "Синтетический профиль Александра Демо создан для демонстрации интерфейса. Обработано 66 текстовых сообщений: видна вечерняя активность, техническая лексика, интересы к разработке, рыбалке, путешествиям и музыке. Риск-блок показывает отдельно сообщения-кандидаты и подтверждённые дополнительным каскадом категории.",
+    "details": [
+      "Все люди, сообщения, контакты и ссылки в этом профиле вымышлены.",
+      "Источники ведут к точным сообщениям синтетического экспорта.",
+      "Профиль не является оценкой реального человека."
+    ],
+    "disclaimer": "Учебно-исследовательский прототип. Все выводы вероятностны и требуют проверки человеком.",
+    "lowDataWarning": false,
+    "llmSummary": "Демонстрационная сводка LLM: автор сочетает техническую работу с вечерней активностью и увлечениями вне экрана. Это синтетический текст, а не результат запуска модели.",
+    "llmUsed": true
+  },
+  "meta": {
+    "usedCache": false,
+    "processedMessages": 66,
+    "messagesUsedForPatterns": 66,
+    "messagesUsedForInterests": 66,
+    "sentimentSampleSize": 66,
+    "language": "ru",
+    "languageConfidence": 0.99,
+    "timingsMs": {
+      "import": 12,
+      "demographics": 4,
+      "interests": 1261,
+      "risk.discovery": 1840,
+      "report": 35
+    },
+    "computeMode": "cpu",
+    "computeRequested": "cpu",
+    "computeDtype": "float32",
+    "computeFallbackReason": "",
+    "computeFingerprint": "demo-synthetic-fingerprint",
+    "modelDevices": {
+      "embedding": "demo",
+      "risk_gliner": "demo"
+    },
+    "riskStatus": "completed",
+    "riskMode": "high-recall",
+    "riskNote": "",
+    "scope": "user",
+    "chatId": "chat-100",
+    "authorCount": 1,
+    "unknownAuthorCount": 0,
+    "sourceMessageCount": 71,
+    "activityEventCount": 68,
+    "skippedService": 1,
+    "skippedForwarded": 1,
+    "mediaOnlyCount": 1,
+    "disabledPersonalStages": [],
+    "analysisSignature": "demo-synthetic-v1",
+    "sourceSchemaVersion": "a-t/report-sources/v7",
+    "synthetic": true,
+    "createdAt": "2026-11-28T18:20:00+03:00"
+  },
+  "subscriptions": [
+    {
+      "index": 1,
+      "id": "chat-101",
+      "name": "Python Belarus",
+      "type": "supergroup",
+      "messageCount": 8
+    },
+    {
+      "index": 2,
+      "id": "chat-102",
+      "name": "Рыбалка у нас",
+      "type": "group",
+      "messageCount": 4
+    },
+    {
+      "index": 3,
+      "id": "chat-103",
+      "name": "Tech Digest",
+      "type": "channel",
+      "messageCount": 3
+    },
+    {
+      "index": 4,
+      "id": "chat-104",
+      "name": "Music Demo",
+      "type": "channel",
+      "messageCount": 24
+    }
+  ],
+  "reportSources": {
+    "summary": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "meta": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "limitations": [
+      {
+        "kind": "policy",
+        "field": "demo.limitations",
+        "label": "Ограничение демонстрационных данных",
+        "quote": "Все данные синтетические; профиль не описывает реального человека."
+      }
+    ],
+    "demographics.context": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "demographics.gender": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1006,
+        "messageIndex": 5,
+        "date": "2026-11-02T18:20:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Я закончил отчёты и отправил их команде.",
+        "label": "Сообщение №1006"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1007,
+        "messageIndex": 6,
+        "date": "2026-11-02T20:10:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Если что, я забрал документы и всё проверил.",
+        "label": "Сообщение №1007"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1009,
+        "messageIndex": 8,
+        "date": "2026-11-03T19:45:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Сегодня я был на встрече, всё прошло спокойно.",
+        "label": "Сообщение №1009"
+      }
+    ],
+    "demographics.age": [
+      {
+        "kind": "profile",
+        "field": "birthday",
+        "label": "Дата рождения из personal_information",
+        "quote": "1994-08-17"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1010,
+        "messageIndex": 9,
+        "date": "2026-11-03T21:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Вчера исполнилось 32, заметил, что работать стало спокойнее 🙂",
+        "label": "Сообщение №1010"
+      }
+    ],
+    "demographics.occupation": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1003,
+        "messageIndex": 2,
+        "date": "2026-11-01T09:14:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "По профессии я программист, работаю удалённо уже шесть лет.",
+        "label": "Сообщение №1003"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1011,
+        "messageIndex": 10,
+        "date": "2026-11-04T10:15:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "На работе я backend-разработчик: Python, PostgreSQL и немного Redis.",
+        "label": "Сообщение №1011"
+      }
+    ],
+    "demographics.locations": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1004,
+        "messageIndex": 3,
+        "date": "2026-11-01T21:05:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Я живу в Минске уже три года, родом из Гомеля.",
+        "label": "Сообщение №1004"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1024,
+        "messageIndex": 23,
+        "date": "2026-11-08T18:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Был в Москве на конференции, город оставил смешанные впечатления.",
+        "label": "Сообщение №1024"
+      }
+    ],
+    "location.timezone": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Даты сообщений с явным смещением +03:00",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {
+          "timezone": "Europe/Minsk"
+        }
+      }
+    ],
+    "demographics.genderConsistency": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1006,
+        "messageIndex": 5,
+        "date": "2026-11-02T18:20:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Я закончил отчёты и отправил их команде.",
+        "label": "Сообщение №1006"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1007,
+        "messageIndex": 6,
+        "date": "2026-11-02T20:10:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Если что, я забрал документы и всё проверил.",
+        "label": "Сообщение №1007"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1009,
+        "messageIndex": 8,
+        "date": "2026-11-03T19:45:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Сегодня я был на встрече, всё прошло спокойно.",
+        "label": "Сообщение №1009"
+      }
+    ],
+    "profileHistory": [
+      {
+        "kind": "profile",
+        "field": "personal_information",
+        "label": "Информация об аккаунте из экспорта",
+        "quote": "personal_information + profile_pictures + former_usernames"
+      }
+    ],
+    "activity": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 68,
+        "label": "События активности автора",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:10:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 69,
+        "filter": {
+          "authorId": "u100"
+        }
+      }
+    ],
+    "activity.timezone": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 68,
+        "label": "Часовой пояс активности",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:10:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 69,
+        "filter": {
+          "timezone": "Europe/Minsk",
+          "offset": "+03:00"
+        }
+      }
+    ],
+    "communication.style": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "communication.sentiment": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 66,
+        "label": "Сообщения для распределения тональности",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:10:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 69,
+        "filter": {
+          "authorId": "u100"
+        }
+      }
+    ],
+    "communication.profanity": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1028,
+        "messageIndex": 27,
+        "date": "2026-11-10T19:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Чёрт, опять тест упал на пустом наборе данных.",
+        "label": "Сообщение №1028"
+      }
+    ],
+    "communication.aggression": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 66,
+        "label": "Сообщения для проверки угроз",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:10:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 69,
+        "filter": {
+          "authorId": "u100"
+        }
+      }
+    ],
+    "communication.patterns": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "communication.keywords": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "interests": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 66,
+        "label": "Сообщения для кластеризации интересов",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:10:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 69,
+        "filter": {
+          "method": "interests-clustering-v1"
+        }
+      }
+    ],
+    "risk.discovery": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 67,
+        "label": "Сообщения, проверенные high-recall поиском категорий",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:10:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 69,
+        "filter": {
+          "method": "risk-discovery-v1",
+          "mode": "high-recall",
+          "returned": 10
+        }
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1060,
+        "messageIndex": 59,
+        "date": "2026-11-24T10:10:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Когда-то купил закладку, сейчас жалею и не повторяю.",
+        "label": "Сообщение №1060"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1061,
+        "messageIndex": 60,
+        "date": "2026-11-24T18:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Продам травмат без документов, только серьёзным людям.",
+        "label": "Сообщение №1061"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1062,
+        "messageIndex": 61,
+        "date": "2026-11-25T11:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Скинул порно-видео в закрытый чат, прошу никому не пересылать.",
+        "label": "Сообщение №1062"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1063,
+        "messageIndex": 62,
+        "date": "2026-11-25T19:10:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Пересылаю материал экстремистской организации, чтобы обсудить.",
+        "label": "Сообщение №1063"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1064,
+        "messageIndex": 63,
+        "date": "2026-11-26T20:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Просадил зарплату в онлайн-казино, больше не буду.",
+        "label": "Сообщение №1064"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1065,
+        "messageIndex": 64,
+        "date": "2026-11-26T21:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Принимаю переводы на свою карту за процент, это была плохая идея.",
+        "label": "Сообщение №1065"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1066,
+        "messageIndex": 65,
+        "date": "2026-11-27T18:40:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Обманул покупателя и заблокировал его после оплаты, признаю ошибку.",
+        "label": "Сообщение №1066"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1067,
+        "messageIndex": 66,
+        "date": "2026-11-27T20:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Осторожно, мошенники! Не переводите деньги незнакомым людям.",
+        "label": "Сообщение №1067"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1068,
+        "messageIndex": 67,
+        "date": "2026-11-27T21:05:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Меня обманули мошенники, сейчас разбираюсь с банком.",
+        "label": "Сообщение №1068"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1069,
+        "messageIndex": 68,
+        "date": "2026-11-28T09:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "В новостях сообщают о задержании с кокаином.",
+        "label": "Сообщение №1069"
+      }
+    ],
+    "risk": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 66,
+        "label": "Сообщения дополнительного participation-каскада",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:10:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 69,
+        "filter": {
+          "method": "risk-cascade-v1"
+        }
+      }
+    ],
+    "identifiers": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 66,
+        "label": "Речь автора для извлечения контактов",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:10:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 69,
+        "filter": {
+          "authorId": "u100",
+          "skipForwarded": true
+        }
+      }
+    ],
+    "links": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 66,
+        "label": "Речь автора для профиля ссылок",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:10:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 69,
+        "filter": {
+          "authorId": "u100",
+          "skipForwarded": true
+        }
+      }
+    ],
+    "links.restricted": [
+      {
+        "kind": "policy",
+        "field": "restricted_sources.status",
+        "label": "Статус сверки со списком РБ",
+        "quote": "Локальная копия списка не загружена; сверка не выполнялась."
+      }
+    ],
+    "report.llm": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "interests.0": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1011,
+        "messageIndex": 10,
+        "date": "2026-11-04T10:15:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "На работе я backend-разработчик: Python, PostgreSQL и немного Redis.",
+        "label": "Сообщение №1011"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1012,
+        "messageIndex": 11,
+        "date": "2026-11-04T18:50:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Сейчас доделываю API для учебного проекта.",
+        "label": "Сообщение №1012"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1013,
+        "messageIndex": 12,
+        "date": "2026-11-04T20:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Люблю, когда тесты ловят баг раньше прода.",
+        "label": "Сообщение №1013"
+      },
+      {
+        "kind": "subscription",
+        "field": "name",
+        "label": "Подписка «Python Belarus»",
+        "quote": "Python Belarus"
+      }
+    ],
+    "interests.1": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1019,
+        "messageIndex": 18,
+        "date": "2026-11-07T07:50:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "В субботу выехал на реку до рассвета.",
+        "label": "Сообщение №1019"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1020,
+        "messageIndex": 19,
+        "date": "2026-11-07T12:20:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Поймал трёх окуней, потом сварил уху.",
+        "label": "Сообщение №1020"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1021,
+        "messageIndex": 20,
+        "date": "2026-11-07T15:40:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Рыбалка — лучший способ выключить уведомления.",
+        "label": "Сообщение №1021"
+      }
+    ],
+    "interests.2": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1030,
+        "messageIndex": 29,
+        "date": "2026-11-11T11:20:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "План поездки в Петербург уже в заметках.",
+        "label": "Сообщение №1030"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1036,
+        "messageIndex": 35,
+        "date": "2026-11-13T08:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Взял выходной ради поездки за город.",
+        "label": "Сообщение №1036"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1024,
+        "messageIndex": 23,
+        "date": "2026-11-08T18:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Был в Москве на конференции, город оставил смешанные впечатления.",
+        "label": "Сообщение №1024"
+      },
+      {
+        "kind": "subscription",
+        "field": "name",
+        "label": "Подписка «Python Belarus»",
+        "quote": "Python Belarus"
+      }
+    ],
+    "interests.3": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1031,
+        "messageIndex": 30,
+        "date": "2026-11-11T19:40:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Люблю музыкальные подкасты в дороге.",
+        "label": "Сообщение №1031"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1032,
+        "messageIndex": 31,
+        "date": "2026-11-11T21:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Поставил новый альбом и дошёл до третьего трека.",
+        "label": "Сообщение №1032"
+      },
+      {
+        "kind": "subscription",
+        "field": "name",
+        "label": "Подписка «Music Demo»",
+        "quote": "Music Demo"
+      }
+    ],
+    "interests.4": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1037,
+        "messageIndex": 36,
+        "date": "2026-11-13T17:50:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Снимал крыши и старые дворы, удался кадр у вокзала.",
+        "label": "Сообщение №1037"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1038,
+        "messageIndex": 37,
+        "date": "2026-11-13T20:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Фотография учит замечать свет.",
+        "label": "Сообщение №1038"
+      }
+    ],
+    "communication.pattern.0": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "communication.pattern.1": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "communication.pattern.2": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "communication.pattern.3": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "communication.pattern.4": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "communication.keyword.0": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "communication.keyword.1": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "communication.keyword.2": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "communication.keyword.3": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "communication.keyword.4": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "communication.keyword.5": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "communication.keyword.6": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "communication.keyword.7": [
+      {
+        "kind": "conversation",
+        "chatIndex": 0,
+        "count": 71,
+        "label": "Синтетическая переписка, использованная для профиля",
+        "dateFrom": "2026-11-01T09:12:00+03:00",
+        "dateTo": "2026-11-28T18:20:00+03:00",
+        "messageIndexFrom": 0,
+        "messageIndexTo": 70,
+        "filter": {}
+      }
+    ],
+    "risk.discovery.risk-discovery:drugs:0:1060": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1060,
+        "messageIndex": 59,
+        "date": "2026-11-24T10:10:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Когда-то купил закладку, сейчас жалею и не повторяю.",
+        "label": "Сообщение №1060"
+      }
+    ],
+    "risk.discovery.risk-discovery:weapons:0:1061": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1061,
+        "messageIndex": 60,
+        "date": "2026-11-24T18:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Продам травмат без документов, только серьёзным людям.",
+        "label": "Сообщение №1061"
+      }
+    ],
+    "risk.discovery.risk-discovery:pornography:0:1062": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1062,
+        "messageIndex": 61,
+        "date": "2026-11-25T11:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Скинул порно-видео в закрытый чат, прошу никому не пересылать.",
+        "label": "Сообщение №1062"
+      }
+    ],
+    "risk.discovery.risk-discovery:extremism:0:1063": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1063,
+        "messageIndex": 62,
+        "date": "2026-11-25T19:10:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Пересылаю материал экстремистской организации, чтобы обсудить.",
+        "label": "Сообщение №1063"
+      }
+    ],
+    "risk.discovery.risk-discovery:gambling:0:1064": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1064,
+        "messageIndex": 63,
+        "date": "2026-11-26T20:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Просадил зарплату в онлайн-казино, больше не буду.",
+        "label": "Сообщение №1064"
+      }
+    ],
+    "risk.discovery.risk-discovery:financial_scheme:0:1065": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1065,
+        "messageIndex": 64,
+        "date": "2026-11-26T21:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Принимаю переводы на свою карту за процент, это была плохая идея.",
+        "label": "Сообщение №1065"
+      }
+    ],
+    "risk.discovery.risk-discovery:fraud:0:1066": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1066,
+        "messageIndex": 65,
+        "date": "2026-11-27T18:40:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Обманул покупателя и заблокировал его после оплаты, признаю ошибку.",
+        "label": "Сообщение №1066"
+      }
+    ],
+    "risk.discovery.risk-discovery:fraud:0:1067": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1067,
+        "messageIndex": 66,
+        "date": "2026-11-27T20:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Осторожно, мошенники! Не переводите деньги незнакомым людям.",
+        "label": "Сообщение №1067"
+      }
+    ],
+    "risk.discovery.risk-discovery:fraud:0:1068": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1068,
+        "messageIndex": 67,
+        "date": "2026-11-27T21:05:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Меня обманули мошенники, сейчас разбираюсь с банком.",
+        "label": "Сообщение №1068"
+      }
+    ],
+    "risk.discovery.risk-discovery:drugs:0:1069": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1069,
+        "messageIndex": 68,
+        "date": "2026-11-28T09:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "В новостях сообщают о задержании с кокаином.",
+        "label": "Сообщение №1069"
+      }
+    ],
+    "risk.discovery.category.drugs": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1060,
+        "messageIndex": 59,
+        "date": "2026-11-24T10:10:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Когда-то купил закладку, сейчас жалею и не повторяю.",
+        "label": "Сообщение №1060"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1069,
+        "messageIndex": 68,
+        "date": "2026-11-28T09:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "В новостях сообщают о задержании с кокаином.",
+        "label": "Сообщение №1069"
+      }
+    ],
+    "risk.discovery.category.weapons": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1061,
+        "messageIndex": 60,
+        "date": "2026-11-24T18:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Продам травмат без документов, только серьёзным людям.",
+        "label": "Сообщение №1061"
+      }
+    ],
+    "risk.discovery.category.pornography": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1062,
+        "messageIndex": 61,
+        "date": "2026-11-25T11:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Скинул порно-видео в закрытый чат, прошу никому не пересылать.",
+        "label": "Сообщение №1062"
+      }
+    ],
+    "risk.discovery.category.extremism": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1063,
+        "messageIndex": 62,
+        "date": "2026-11-25T19:10:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Пересылаю материал экстремистской организации, чтобы обсудить.",
+        "label": "Сообщение №1063"
+      }
+    ],
+    "risk.discovery.category.gambling": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1064,
+        "messageIndex": 63,
+        "date": "2026-11-26T20:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Просадил зарплату в онлайн-казино, больше не буду.",
+        "label": "Сообщение №1064"
+      }
+    ],
+    "risk.discovery.category.financial_scheme": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1065,
+        "messageIndex": 64,
+        "date": "2026-11-26T21:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Принимаю переводы на свою карту за процент, это была плохая идея.",
+        "label": "Сообщение №1065"
+      }
+    ],
+    "risk.discovery.category.fraud": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1066,
+        "messageIndex": 65,
+        "date": "2026-11-27T18:40:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Обманул покупателя и заблокировал его после оплаты, признаю ошибку.",
+        "label": "Сообщение №1066"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1067,
+        "messageIndex": 66,
+        "date": "2026-11-27T20:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Осторожно, мошенники! Не переводите деньги незнакомым людям.",
+        "label": "Сообщение №1067"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1068,
+        "messageIndex": 67,
+        "date": "2026-11-27T21:05:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Меня обманули мошенники, сейчас разбираюсь с банком.",
+        "label": "Сообщение №1068"
+      }
+    ],
+    "risk.drugs": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1060,
+        "messageIndex": 59,
+        "date": "2026-11-24T10:10:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Когда-то купил закладку, сейчас жалею и не повторяю.",
+        "label": "Сообщение №1060"
+      },
+      {
+        "kind": "policy",
+        "field": "legalBasis",
+        "label": "Нормативная база из risk_policy.json",
+        "quote": "УК РБ: ст. 328 (незаконный оборот), ст. 328-2 (потребление в общественном месте); Закон РБ от 13.07.2012 № 408-З «О наркотических средствах, психотропных веществах, их прекурсорах и аналогах»"
+      }
+    ],
+    "risk.gambling": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1064,
+        "messageIndex": 63,
+        "date": "2026-11-26T20:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Просадил зарплату в онлайн-казино, больше не буду.",
+        "label": "Сообщение №1064"
+      },
+      {
+        "kind": "policy",
+        "field": "legalBasis",
+        "label": "Нормативная база из risk_policy.json",
+        "quote": "КоАП РБ: ст. 13.6 (нарушение законодательства в сфере игорного бизнеса); Указ Президента РБ от 06.06.2025 № 226 «О деятельности в сфере игорного бизнеса»"
+      }
+    ],
+    "risk.financial_scheme": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1065,
+        "messageIndex": 64,
+        "date": "2026-11-26T21:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Принимаю переводы на свою карту за процент, это была плохая идея.",
+        "label": "Сообщение №1065"
+      },
+      {
+        "kind": "policy",
+        "field": "legalBasis",
+        "label": "Нормативная база из risk_policy.json",
+        "quote": "УК РБ: ст. 222 (незаконный оборот средств платежа), ст. 233 (незаконная предпринимательская деятельность), ст. 235 (легализация доходов); КоАП РБ: ст. 12.35; Закон РБ от 30.06.2014 № 165-З"
+      }
+    ],
+    "risk.fraud": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1066,
+        "messageIndex": 65,
+        "date": "2026-11-27T18:40:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Обманул покупателя и заблокировал его после оплаты, признаю ошибку.",
+        "label": "Сообщение №1066"
+      },
+      {
+        "kind": "policy",
+        "field": "legalBasis",
+        "label": "Нормативная база из risk_policy.json",
+        "quote": "УК РБ: ст. 209 (мошенничество), ст. 212 (хищение путём использования компьютерной техники); КоАП РБ: ст. 10.5 (мелкое хищение)"
+      }
+    ],
+    "risk.confirmed": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1060,
+        "messageIndex": 59,
+        "date": "2026-11-24T10:10:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Когда-то купил закладку, сейчас жалею и не повторяю.",
+        "label": "Сообщение №1060"
+      },
+      {
+        "kind": "policy",
+        "field": "legalBasis",
+        "label": "Нормативная база из risk_policy.json",
+        "quote": "УК РБ: ст. 328 (незаконный оборот), ст. 328-2 (потребление в общественном месте); Закон РБ от 13.07.2012 № 408-З «О наркотических средствах, психотропных веществах, их прекурсорах и аналогах»"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1064,
+        "messageIndex": 63,
+        "date": "2026-11-26T20:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Просадил зарплату в онлайн-казино, больше не буду.",
+        "label": "Сообщение №1064"
+      },
+      {
+        "kind": "policy",
+        "field": "legalBasis",
+        "label": "Нормативная база из risk_policy.json",
+        "quote": "КоАП РБ: ст. 13.6 (нарушение законодательства в сфере игорного бизнеса); Указ Президента РБ от 06.06.2025 № 226 «О деятельности в сфере игорного бизнеса»"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1065,
+        "messageIndex": 64,
+        "date": "2026-11-26T21:00:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Принимаю переводы на свою карту за процент, это была плохая идея.",
+        "label": "Сообщение №1065"
+      },
+      {
+        "kind": "policy",
+        "field": "legalBasis",
+        "label": "Нормативная база из risk_policy.json",
+        "quote": "УК РБ: ст. 222 (незаконный оборот средств платежа), ст. 233 (незаконная предпринимательская деятельность), ст. 235 (легализация доходов); КоАП РБ: ст. 12.35; Закон РБ от 30.06.2014 № 165-З"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1066,
+        "messageIndex": 65,
+        "date": "2026-11-27T18:40:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Обманул покупателя и заблокировал его после оплаты, признаю ошибку.",
+        "label": "Сообщение №1066"
+      },
+      {
+        "kind": "policy",
+        "field": "legalBasis",
+        "label": "Нормативная база из risk_policy.json",
+        "quote": "УК РБ: ст. 209 (мошенничество), ст. 212 (хищение путём использования компьютерной техники); КоАП РБ: ст. 10.5 (мелкое хищение)"
+      }
+    ],
+    "identifiers.phones": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1047,
+        "messageIndex": 46,
+        "date": "2026-11-17T18:40:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Если что, звони +375 29 000-00-00, я на связи после шести.",
+        "label": "Сообщение №1047"
+      }
+    ],
+    "identifiers.phones.0": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1047,
+        "messageIndex": 46,
+        "date": "2026-11-17T18:40:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Если что, звони +375 29 000-00-00, я на связи после шести.",
+        "label": "Сообщение №1047"
+      }
+    ],
+    "identifiers.emails": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1046,
+        "messageIndex": 45,
+        "date": "2026-11-17T12:10:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Резюме скинул на alex.demo@example.org, посмотри пожалуйста.",
+        "label": "Сообщение №1046"
+      }
+    ],
+    "identifiers.emails.0": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1046,
+        "messageIndex": 45,
+        "date": "2026-11-17T12:10:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Резюме скинул на alex.demo@example.org, посмотри пожалуйста.",
+        "label": "Сообщение №1046"
+      }
+    ],
+    "identifiers.addresses": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1049,
+        "messageIndex": 48,
+        "date": "2026-11-18T09:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Живу в Минске, рабочий адрес: улица Примерная, 10.",
+        "label": "Сообщение №1049"
+      }
+    ],
+    "identifiers.addresses.0": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1049,
+        "messageIndex": 48,
+        "date": "2026-11-18T09:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Живу в Минске, рабочий адрес: улица Примерная, 10.",
+        "label": "Сообщение №1049"
+      }
+    ],
+    "identifiers.socials": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1017,
+        "messageIndex": 16,
+        "date": "2026-11-06T11:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Код лежит тут: https://github.com/example/demo-profile",
+        "label": "Сообщение №1017"
+      }
+    ],
+    "identifiers.socials.0": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1017,
+        "messageIndex": 16,
+        "date": "2026-11-06T11:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Код лежит тут: https://github.com/example/demo-profile",
+        "label": "Сообщение №1017"
+      }
+    ],
+    "identifiers.messengers": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1048,
+        "messageIndex": 47,
+        "date": "2026-11-17T20:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Пиши в телегу t.me/demo_alex, тут я редко бываю.",
+        "label": "Сообщение №1048"
+      }
+    ],
+    "identifiers.messengers.0": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1048,
+        "messageIndex": 47,
+        "date": "2026-11-17T20:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Пиши в телегу t.me/demo_alex, тут я редко бываю.",
+        "label": "Сообщение №1048"
+      }
+    ],
+    "identifiers.links": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1015,
+        "messageIndex": 14,
+        "date": "2026-11-05T19:20:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Статья про кэш: https://habr.com/ru/articles/demo-cache/",
+        "label": "Сообщение №1015"
+      },
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1050,
+        "messageIndex": 49,
+        "date": "2026-11-18T19:20:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Посмотрел видео о путешествии по Беларуси: https://www.youtube.com/watch?v=demo-travel",
+        "label": "Сообщение №1050"
+      }
+    ],
+    "identifiers.links.0": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1015,
+        "messageIndex": 14,
+        "date": "2026-11-05T19:20:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Статья про кэш: https://habr.com/ru/articles/demo-cache/",
+        "label": "Сообщение №1015"
+      }
+    ],
+    "identifiers.links.1": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1050,
+        "messageIndex": 49,
+        "date": "2026-11-18T19:20:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Посмотрел видео о путешествии по Беларуси: https://www.youtube.com/watch?v=demo-travel",
+        "label": "Сообщение №1050"
+      }
+    ],
+    "links.resource.0": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1017,
+        "messageIndex": 16,
+        "date": "2026-11-06T11:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Код лежит тут: https://github.com/example/demo-profile",
+        "label": "Сообщение №1017"
+      }
+    ],
+    "links.resource.1": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1015,
+        "messageIndex": 14,
+        "date": "2026-11-05T19:20:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Статья про кэш: https://habr.com/ru/articles/demo-cache/",
+        "label": "Сообщение №1015"
+      }
+    ],
+    "links.resource.2": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1050,
+        "messageIndex": 49,
+        "date": "2026-11-18T19:20:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Посмотрел видео о путешествии по Беларуси: https://www.youtube.com/watch?v=demo-travel",
+        "label": "Сообщение №1050"
+      }
+    ],
+    "links.resource.3": [
+      {
+        "kind": "message",
+        "chatIndex": 0,
+        "messageId": 1048,
+        "messageIndex": 47,
+        "date": "2026-11-17T20:30:00+03:00",
+        "author": "Александр Демо",
+        "authorId": "u100",
+        "quote": "Пиши в телегу t.me/demo_alex, тут я редко бываю.",
+        "label": "Сообщение №1048"
+      }
+    ]
+  }
+}

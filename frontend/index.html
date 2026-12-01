@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <title>Семантический профайлер</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A-T — локальный анализ Telegram-экспортов: психологический и поведенческий профиль, активность, тональность и интерпретируемый отчёт." />
+    <meta name="theme-color" content="#f4f6f8" />
+    <script>
+      try {
+        const saved = JSON.parse(localStorage.getItem('a-t:preferences') || '{}');
+        document.documentElement.dataset.theme = saved.theme === 'dark' ? 'dark' : 'light';
+      } catch (_) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

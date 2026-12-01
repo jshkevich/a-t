@@ -1,312 +1,1268 @@
-import hashlib
+"""Оркестрация анализа профиля (P1: тонкий фасад над модулями).
+
+Полная логика переехала в:
+- cache.py — кэши
+- text_utils.py — шумовые слова, clamp
+- taxonomy.py — таксономии + embedding-ранжирование
+- emotions.py — эмоции/тональность
+- keywords.py — ключевые слова
+- evidence.py — evidence-pipeline
+- interests.py / occupation.py — интересы, занятость
+- demographics.py — пол, возраст, entities
+- style.py — стиль общения
+- patterns.py — речевые паттерны
+- semantic_search.py — семантический поиск
+- model_registry.py — единый реестр моделей
+- activity.py / location.py / report.py (P0)
+
+Ниже — реэкспорт имён для обратной совместимости: существующие тесты
+и код монки-патчат `analysis._analyze_emotions` и т.п., поэтому
+`analyze_profile` вызывает функции через глобальные имена этого модуля.
+"""
+
+from __future__ import annotations
+
 import json
 import logging
 import re
-import spacy
-from collections import Counter, OrderedDict
-from functools import lru_cache
-from pathlib import Path
-from threading import Lock
+
 from time import perf_counter
 
 from fastapi import HTTPException
-from sentence_transformers import util
-from sklearn.feature_extraction.text import TfidfVectorizer
-from transformers import pipeline
 
 from app.config import settings
-from app.interests import EMOTION_TO_SENTIMENT, match_interests
-from app.importer.telegram_export import extract_text
-from app.nlp.models import get_embedding_model, get_emotion_pipeline
 from app.nlp.langid import detect_language
-from app.nlp.preprocess import get_morph, preprocess_text
+from app.nlp.preprocess import preprocess_text
 from app.schemas import (
+    ActivityProfile,
+    AgeDebug,
     AnalysisMeta,
     Demographics,
-    EmotionScore,
+    GenderConsistency,
+    GenderDebug,
+    IdentifiersBlock,
     InterestScore,
-    KeywordScore,
+    LinkProfileBlock,
+    LocationGuess,
     NlpAnalysis,
     ProfileAnalysisResponse,
-    SpeechPatternScore,
+    ProfileHistoryBlock,
+    ReportBlock,
+    ReportSource,
+    RiskCategory,
+    RiskDiscoveryBlock,
+    RiskDiscoveryHit,
+    SentimentProfile,
     Tonality,
 )
+from app.services.perf import report_progress, request_scope, stage
+from app.services.identifiers import extract_identifiers as _extract_identifiers
+from app.services.link_profile import analyze_links as _analyze_links
+from app.services import runtime
 
-_cache: OrderedDict[str, ProfileAnalysisResponse] = OrderedDict()
-_cache_lock = Lock()
-_semantic_embeddings_cache: OrderedDict[str, tuple[list[str], object, list[set[str]]]] = OrderedDict()
-_semantic_cache_lock = Lock()
+# --- Кэш (реэкспорт; тесты чистят analysis._cache напрямую) ---
+from app.services.cache import (
+    _cache,
+    _cache_get,
+    _cache_info,
+    _cache_set,
+    _make_cache_key,
+    _make_messages_key,
+    _semantic_cache_get,
+    _semantic_cache_set,
+    _semantic_embeddings_cache,
+)
 
-# spaCy handles language stop words. These sets only remove chat/domain noise
-# that is often meaningful syntactically but not useful as profile evidence.
-CHAT_NOISE_WORDS = frozenset({
-    "согл", "жиза", "норма", "капец", "блин", "кстати", "вообще", "типа",
-    "ок", "оке", "ясно", "пон", "понятно", "плз", "спс", "привет", "пока",
-    "чел", "челик", "туда", "сюда", "тупо", "реально", "ща", "щас", "щаз",
-    "че", "чо", "ладно", "короче",
-})
-DOMAIN_GENERIC_WORDS = frozenset({
-    "это", "который", "человек", "мочь", "свой", "просто", "спасибо",
-    "сегодня", "вчера", "завтра", "тип", "слово", "дело", "время", "день",
-    "хотеть", "делать", "сказать", "говорить", "идти", "взять",
-})
-CUSTOM_NOISE_WORDS = CHAT_NOISE_WORDS | DOMAIN_GENERIC_WORDS
+# --- Текстовые хелперы ---
+from app.services.text_utils import (
+    CHAT_NOISE_WORDS,
+    CUSTOM_NOISE_WORDS,
+    DOMAIN_GENERIC_WORDS,
+    _clamp_confidence,
+    _is_noise_lemma,
+)
+
+# --- Таксономии ---
+from app.services.taxonomy import (
+    _build_profile_embedding_text,
+    _load_interest_taxonomy,
+    _load_occupation_taxonomy,
+    _rank_taxonomy,
+    _taxonomy_embeddings,
+)
+
+# --- Доменные модули ---
+from app.services.emotions import _emotion_details, _normalize_emotion_label
+from app.services.sentiment import build_sentiment
+from app.services.keywords import _extract_frequent_keywords, _extract_keywords
+from app.services.evidence import (
+    _build_profile_signal_context,
+    _find_evidence_messages,
+    _select_qa_source_messages,
+)
+from app.services.interests import (
+    _extract_interests_dynamic,
+    _extract_interests_from_signal_context,
+    _has_confident_interests,
+    _is_placeholder_interest,
+    _unknown_interest,
+)
+from app.services.occupation import (
+    _extract_occupation_from_signal_context,
+    _extract_occupation_smart,
+    _is_unknown_occupation,
+    occupation_evidence as _occupation_evidence,
+)
+from app.services.interest_channels import (
+    extract_channel_interests as _extract_channel_interests,
+    merge_interests as _merge_interests,
+)
+from app.services.demographics import (
+    _detect_age_by_rubert,
+    _detect_gender_smart,
+    age_band_for_years,
+    age_events_report,
+    age_from_birthday,
+    age_report,
+    explicit_age_years,
+    gender_consistency_report,
+    gender_debug_report,
+)
+from app.services.analysis_signature import analysis_signature
+from app.services.style import _analyze_communication_style_detailed
+from app.services.patterns import _extract_patterns
+from app.services.semantic_search import semantic_search_chat, semantic_search_messages
+
+# --- P0 ---
+from app.services.activity import analyze_activity as _analyze_activity
+from app.services.location import detect_location as _detect_location
+from app.services.location import estimate_timezone as _estimate_timezone
+from app.services.location import is_plausible_location as _is_plausible_location
+from app.services.profile_llm import analyze as _analyze_profile_llm
+from app.services.profile_llm import release as _release_profile_llm
+from app.services.report import build_report as _build_report
+from app.services.risk import analyze_risk as _analyze_risk
+from app.services.risk_discovery import discover_risk as _discover_risk
+from app.services.sources import SOURCE_SCHEMA_VERSION, build_report_sources as _build_report_sources
+
 logger = logging.getLogger(__name__)
-_APP_DIR = Path(__file__).resolve().parents[1]
-_INTERESTS_PATH = _APP_DIR / "interests_list.json"
-_OCCUPATIONS_PATH = _APP_DIR / "occupations_list.json"
+
+# ---------------------------------------------------------------------------
+# Совместимость реестра моделей: загрузчики живут в model_registry.
+# ---------------------------------------------------------------------------
+from app.services.model_registry import (
+    _MODELS,
+    get_embedding_model as _registry_get_embedding,
+    get_emotion_pipeline as _registry_get_emotion,
+    get_laya_agent,
+    get_model,
+    model_devices as _model_devices,
+)
+
+# Старые имена emotion/embedding pipeline'ов (импортировались из nlp.models):
+# держим алиасы и здесь, и старый модуль app.nlp.models продолжает работать.
+try:
+    from app.nlp.models import get_embedding_model, get_emotion_pipeline  # noqa: F401
+except Exception:  # pragma: no cover
+    get_embedding_model = _registry_get_embedding  # noqa: F401
+    get_emotion_pipeline = _registry_get_emotion  # noqa: F401
+
+def _forwarded_flags(messages: list[str], message_meta: list[dict] | None) -> list[bool]:
+    """Флаги форвардов, выровненные по messages (пусто — метаданных нет)."""
+    flags = [bool((item or {}).get("forwarded")) for item in (message_meta or [])]
+    return flags if len(flags) == len(messages) else []
 
 
-def _make_cache_key(username: str, messages: list[str]) -> str:
-    payload = {"username": username, "messages": messages}
-    return hashlib.sha256(json.dumps(payload, ensure_ascii=False).encode("utf-8")).hexdigest()
+def _effective_utc_offset(utc_offset: int | None = None) -> int | None:
+    """Пояс из запроса, иначе из настроек установки.
+
+    Одно место на кэш и анализ: иначе ключ и профиль считали бы разные пояса,
+    и кэш отдавал бы окно активности для чужого часового пояса.
+    """
+    if utc_offset is not None:
+        return int(utc_offset)
+    return getattr(settings, "user_utc_offset", None)
 
 
-def _cache_get(key: str):
-    with _cache_lock:
-        if key not in _cache:
-            return None
-        value = _cache.pop(key)
-        _cache[key] = value
-        return value
+def _profile_cache_key(
+    username: str,
+    messages: list[str],
+    datetimes: list | None = None,
+    dates: list | None = None,
+    message_meta: list[dict] | None = None,
+    subscriptions: list[str] | None = None,
+    profile_history: dict | None = None,
+    utc_offset: int | None = None,
+    scope: str = "user",
+    chat_id: str | None = None,
+    activity_event_count: int | None = None,
+    corpus_stats: dict | None = None,
+    discovery_messages: list[str] | None = None,
+    discovery_dates: list | None = None,
+    discovery_message_meta: list[dict] | None = None,
+) -> str:
+    """Единый ключ кэша профиля для analyze_profile и проверки статуса.
 
-
-def _cache_set(key: str, value: ProfileAnalysisResponse):
-    with _cache_lock:
-        _cache[key] = value
-        if len(_cache) > settings.analysis_cache_size:
-            _cache.popitem(last=False)
-
-
-def _make_messages_key(messages: list[str]) -> str:
-    payload = {
-        "embedding_model": getattr(settings, "embedding_model_name", ""),
-        "embedding_fallback_model": getattr(settings, "embedding_model_fallback_name", ""),
-        "messages": messages,
-    }
-    return hashlib.sha256(json.dumps(payload, ensure_ascii=False).encode("utf-8")).hexdigest()
-
-
-def _semantic_cache_get(key: str):
-    with _semantic_cache_lock:
-        if key not in _semantic_embeddings_cache:
-            return None
-        value = _semantic_embeddings_cache.pop(key)
-        _semantic_embeddings_cache[key] = value
-        return value
-
-
-def _semantic_cache_set(key: str, value):
-    with _semantic_cache_lock:
-        _semantic_embeddings_cache[key] = value
-        if len(_semantic_embeddings_cache) > settings.semantic_cache_size:
-            _semantic_embeddings_cache.popitem(last=False)
-
-
-def _unknown_interest() -> InterestScore:
-    return InterestScore(name="Интересы не выражены", confidence=0.0)
-
-
-def _is_placeholder_interest(interest: InterestScore) -> bool:
-    return interest.confidence <= 0.0 or interest.name.lower().startswith(
-        ("мало данных", "интересы не выражены")
+    Подписки и история профиля входят в ключ: включение подписок меняет
+    интересы, и старый профиль без них нельзя выдавать за новый.
+    """
+    extra = list(_forwarded_flags(messages, message_meta))
+    extra.append(f"scope:{scope}")
+    if chat_id is not None:
+        extra.append(f"chat-id:{chat_id}")
+    if activity_event_count is not None:
+        extra.append(f"activity-events:{activity_event_count}")
+    if corpus_stats:
+        extra.append("corpus:" + json.dumps(corpus_stats, ensure_ascii=False, sort_keys=True))
+    if subscriptions:
+        # JSON сохраняет границы элементов: список ["a|b", "c"] не должен
+        # collide с ["a", "b|c"] и получать чужой профиль из cache.
+        extra.append(
+            "subs:" + json.dumps(subscriptions, ensure_ascii=False, sort_keys=True)
+        )
+    if profile_history:
+        extra.append(
+            "history:"
+            + json.dumps(profile_history, ensure_ascii=False, sort_keys=True)
+        )
+    offset = _effective_utc_offset(utc_offset)
+    if offset is not None:
+        # Пояс меняет окно активности в профиле: без него кэш вернул бы
+        # «тихие часы» вместо абсолютного окна.
+        extra.append(f"utc:{offset:+d}")
+    # Одна сигнатура вместо набора случайных флагов: смена модели, ревизии,
+    # порога, политики, промпта или quality-флага создаёт новый profile key.
+    extra.append("analysis:" + analysis_signature("profile"))
+    # Одинаковый текст в разных чатах/репликах не должен получать источники
+    # первого попавшегося профиля. Идентичность входит в ключ вместе с версией
+    # контракта происхождения фактов.
+    extra.append("source-schema:" + SOURCE_SCHEMA_VERSION)
+    source_identity = [
+        {
+            "chatIndex": item.get("chatIndex"),
+            "messageId": item.get("messageId"),
+            "messageIndex": item.get("messageIndex"),
+            "authorId": item.get("authorId"),
+            "author": item.get("author"),
+            "rawDate": item.get("rawDate"),
+        }
+        for item in (message_meta or [])
+    ]
+    if source_identity:
+        extra.append("source-identity:" + json.dumps(source_identity, ensure_ascii=False, sort_keys=True))
+    if discovery_messages is not None:
+        discovery_identity = [
+            {
+                "chatIndex": item.get("chatIndex"),
+                "messageId": item.get("messageId"),
+                "messageIndex": item.get("messageIndex"),
+                "authorId": item.get("authorId"),
+                "author": item.get("author"),
+                "rawDate": item.get("rawDate"),
+                "forwarded": bool(item.get("forwarded")),
+            }
+            for item in (discovery_message_meta or [])
+        ]
+        extra.append(
+            "discovery:"
+            + json.dumps(
+                {
+                    "messages": list(discovery_messages),
+                    "dates": [str(value) for value in (discovery_dates or [])],
+                    "meta": discovery_identity,
+                },
+                ensure_ascii=False,
+                sort_keys=True,
+            )
+        )
+    return _make_cache_key(
+        username,
+        messages,
+        [str(d) for d in (datetimes or [])],
+        list(dates or []),
+        extra=extra,
     )
 
 
-def _is_unknown_occupation(value: str, confidence: float) -> bool:
-    return confidence <= 0.0 or value.strip().lower().startswith("не определ")
+def _same_occupation(left: str, right: str) -> bool:
+    """Сравнить две формулировки занятости по первому значащему слову.
+
+    «врач» и «врачом» — одно и то же, «врач» и «врач-кардиолог» — тоже
+    (LLM часто добавляет специализацию). Сравнение по лемме головы не
+    требует словаря профессий и не превращает ответ модели в таксономию.
+    """
+    from app.nlp.preprocess import lemma_of
+
+    def _key(value: str) -> str:
+        words = re.findall(r"[А-Яа-яЁёA-Za-z\-]+", str(value or ""))
+        if not words:
+            return ""
+        return lemma_of(words[0]).lower()
+
+    left_key, right_key = _key(left), _key(right)
+    return bool(left_key and right_key and left_key == right_key)
 
 
-def _clamp_confidence(value, default: float = 0.0) -> float:
-    try:
-        return max(0.0, min(float(value), 1.0))
-    except (TypeError, ValueError):
-        return default
+def _apply_interest_review(interests, review: list[dict] | None):
+    """Применить проверку тем LLM: убрать не-темы, принять уточнённое имя.
 
-
-def _is_noise_lemma(lemma: str) -> bool:
-    return len(lemma) <= 2 or lemma.lower() in CUSTOM_NOISE_WORDS
-
-
-def _has_confident_interests(interests: list[InterestScore], threshold: float = 0.45) -> bool:
-    return any(not _is_placeholder_interest(interest) and interest.confidence >= threshold for interest in interests)
-
-
-@lru_cache(maxsize=1)
-def _load_interest_taxonomy() -> tuple[dict, ...]:
-    try:
-        data = json.loads(_INTERESTS_PATH.read_text(encoding="utf-8"))
-    except Exception:
-        logger.exception("Failed to load interests taxonomy")
-        return ()
-
-    items = []
-    for item in data.get("interests", []):
-        name = str(item.get("name", "")).strip()
-        if not name:
+    LLM не добавляет новые интересы: она видит только кандидатов от
+    кластеризации и отвечает `keep` по каждому. Поэтому здесь нельзя
+    получить тему, которой не было в переписке, — можно только отбросить
+    «ахахаха» или уточнить метку кластера.
+    """
+    if not review:
+        return interests
+    verdicts = {
+        str(item.get("candidate") or "").strip().lower(): item
+        for item in review
+        if isinstance(item, dict)
+    }
+    kept = []
+    for interest in interests or []:
+        verdict = verdicts.get(str(interest.name or "").strip().lower())
+        if verdict is None:
+            kept.append(interest)
             continue
-        keywords = [str(keyword) for keyword in item.get("keywords", []) if str(keyword).strip()]
-        description = str(item.get("description", "")).strip()
-        text_parts = [
-            name,
-            description,
-            " ".join(keywords[:20]),
-            str(item.get("category", "")),
-        ]
-        items.append({**item, "name": name, "embedding_text": ". ".join(part for part in text_parts if part)})
-    return tuple(items)
-
-
-@lru_cache(maxsize=1)
-def _load_occupation_taxonomy() -> tuple[dict, ...]:
-    try:
-        data = json.loads(_OCCUPATIONS_PATH.read_text(encoding="utf-8"))
-    except Exception:
-        logger.exception("Failed to load occupations taxonomy")
-        return ()
-
-    items = []
-    for item in data.get("occupations", []):
-        name = str(item.get("name", "")).strip()
-        description = str(item.get("description", "")).strip()
-        if not name or not description:
+        if not verdict.get("keep"):
             continue
-        items.append({**item, "name": name, "embedding_text": f"{name}. {description}"})
-    return tuple(items)
+        name = str(verdict.get("name") or interest.name).strip() or interest.name
+        if name != interest.name:
+            interest = interest.model_copy(update={"name": name})
+        kept.append(interest)
+    return kept or [_unknown_interest()]
 
 
-@lru_cache(maxsize=4)
-def _taxonomy_embeddings(kind: str, model_name: str) -> tuple[tuple[dict, ...], object | None]:
-    items = _load_interest_taxonomy() if kind == "interest" else _load_occupation_taxonomy()
-    if not items:
-        return items, None
+def _last_message_date(dates: list | None):
+    """Дата последнего сообщения — опорная точка для возраста.
 
-    try:
-        model = get_embedding_model()
-        texts = [item["embedding_text"] for item in items]
-        embeddings = model.encode(texts, convert_to_tensor=True, normalize_embeddings=True)
-        return items, embeddings
-    except Exception:
-        logger.exception("Failed to encode %s taxonomy", kind)
-        return items, None
+    Возраст из дня рождения считается на дату переписки, а не на «сегодня»:
+    иначе повторный анализ того же чата через год менял бы профиль, хотя
+    данные те же.
+    """
+    from app.importer.telegram_export import parse_message_date
 
-
-def _build_profile_embedding_text(signal_context: dict) -> str:
-    messages = signal_context.get("qa_source_messages", [])
-    parts = [
-        "Ключевые слова: " + ", ".join(signal_context.get("keywords", [])[:24]),
-        "Частые слова: " + ", ".join(signal_context.get("frequent_keywords", [])[:24]),
-        "Сообщения: " + " ".join(str(message) for message in messages[:18]),
-    ]
-    return "\n".join(part for part in parts if part.strip())[:4500]
+    latest = None
+    for value in dates or []:
+        parsed = parse_message_date(value)
+        if parsed is not None and (latest is None or parsed > latest):
+            latest = parsed
+    return latest.date() if latest is not None else None
 
 
-def _rank_taxonomy(kind: str, profile_text: str, top_n: int = 8) -> list[dict]:
-    clean_text = (profile_text or "").strip()
-    if not clean_text:
-        return []
+def _discovery_block(
+    result: dict | None,
+    *,
+    enabled: bool,
+    status: str,
+    note: str,
+    message_meta: list[dict] | None,
+    dates: list | None,
+    source_chat_index: int | None,
+) -> RiskDiscoveryBlock:
+    """Обогатить message-level hits координатами экспорта и честным статусом."""
+    if not enabled:
+        return RiskDiscoveryBlock(
+            available=False,
+            status="disabled",
+            mode="gated",
+            note=note or "Поиск сообщений-кандидатов отключён настройками.",
+        )
+    if status == "error" or not isinstance(result, dict):
+        return RiskDiscoveryBlock(
+            available=False,
+            status="error",
+            mode="high-recall",
+            note=note or "Поиск сообщений-кандидатов не завершился из-за ошибки.",
+        )
+    meta = result.get("meta") or {}
+    channels = {
+        str(key): str(value)
+        for key, value in (meta.get("channels") or {}).items()
+    }
+    partial = bool(meta.get("truncated")) or any(
+        value in {"error", "unavailable", "disabled"} for value in channels.values()
+    )
+    hits: list[RiskDiscoveryHit] = []
+    metas = list(message_meta or [])
+    for item in result.get("hits") or []:
+        try:
+            index = int(item.get("messageIndex"))
+        except (TypeError, ValueError):
+            continue
+        raw_meta = metas[index] if index < len(metas) else {}
+        chat_index = source_chat_index
+        if chat_index is None:
+            raw_chat = raw_meta.get("chatIndex")
+            chat_index = int(raw_chat) if raw_chat is not None else None
+        message_id = raw_meta.get("messageId")
+        raw_index_value = raw_meta.get("messageIndex")
+        try:
+            raw_index = int(raw_index_value) if raw_index_value is not None else index
+        except (TypeError, ValueError):
+            raw_index = index
+        if raw_index < 0:
+            continue
+        identity = message_id if message_id is not None else raw_index
+        raw_context = []
+        for context_index in item.get("contextIndexes") or []:
+            try:
+                context_index = int(context_index)
+            except (TypeError, ValueError):
+                continue
+            context_meta = metas[context_index] if 0 <= context_index < len(metas) else {}
+            context_raw = context_meta.get("messageIndex")
+            try:
+                raw_context.append(int(context_raw) if context_raw is not None else context_index)
+            except (TypeError, ValueError):
+                raw_context.append(context_index)
+        hits.append(
+            RiskDiscoveryHit(
+                id=f"risk-discovery:{item.get('category')}:{chat_index}:{identity}",
+                category=str(item.get("category") or ""),
+                name=str(item.get("name") or item.get("category") or ""),
+                severity=str(item.get("severity") or "medium"),
+                messageIndex=raw_index,
+                messageId=message_id,
+                chatIndex=chat_index,
+                date=str(raw_meta.get("rawDate") or (dates[index] if dates and index < len(dates) else "") or ""),
+                author=str(raw_meta.get("author") or ""),
+                authorId=str(raw_meta.get("authorId") or ""),
+                text=str(item.get("quote") or ""),
+                quote=str(item.get("quote") or ""),
+                relevanceScore=float(item.get("relevanceScore") or 0.0),
+                rrfScore=float(item.get("rrfScore") or 0.0),
+                agreement=int(item.get("agreement") or 0),
+                contextIndexes=raw_context,
+                signals={str(key): float(value) for key, value in (item.get("signals") or {}).items()},
+                methods=[str(value) for value in item.get("methods") or []],
+                forwarded=bool(item.get("forwarded") or raw_meta.get("forwarded")),
+            )
+        )
+    return RiskDiscoveryBlock(
+        available=True,
+        status="partial" if partial else "completed",
+        mode="high-recall",
+        scannedMessages=int(meta.get("scannedMessages") or 0),
+        scannedCorpusIndexes=[int(value) for value in meta.get("scannedCorpusIndexes") or []],
+        scannedSegments=int(meta.get("scannedSegments") or 0),
+        glinerCandidates=int(meta.get("glinerCandidates") or 0),
+        candidateMessages=int(meta.get("candidateMessages") or len({hit.messageIndex for hit in hits})),
+        totalHits=int(meta.get("totalHits") or len(hits)),
+        returned=len(hits),
+        truncated=bool(meta.get("truncated") or int(meta.get("totalHits") or 0) > len(hits)),
+        topKPerCategory=int(meta.get("topKPerCategory") or 0),
+        channels=channels,
+        elapsedMs=int(meta.get("elapsedMs") or 0),
+        hits=hits,
+        note=note,
+    )
 
-    try:
-        model = get_embedding_model()
-        model_name = getattr(settings, "embedding_model_name", "") or model.__class__.__name__
-        items, item_embeddings = _taxonomy_embeddings(kind, model_name)
-        if item_embeddings is None:
-            return []
 
-        query_embedding = model.encode([clean_text], convert_to_tensor=True, normalize_embeddings=True)
-        scores = util.cos_sim(query_embedding, item_embeddings)[0].tolist()
-    except Exception:
-        logger.exception("Taxonomy ranking failed: %s", kind)
-        return []
+def profile_cache_status(
+    username: str,
+    messages: list[str],
+    datetimes: list | None = None,
+    dates: list | None = None,
+    message_meta: list[dict] | None = None,
+    subscriptions: list[str] | None = None,
+    profile_history: dict | None = None,
+    utc_offset: int | None = None,
+    scope: str = "user",
+    chat_id: str | None = None,
+    activity_event_count: int | None = None,
+    corpus_stats: dict | None = None,
+    discovery_messages: list[str] | None = None,
+    discovery_dates: list | None = None,
+    discovery_message_meta: list[dict] | None = None,
+) -> dict:
+    """Есть ли уже посчитанный профиль для этих сообщений.
 
-    ranked = []
-    for item, score in zip(items, scores, strict=False):
-        confidence = _clamp_confidence((float(score) + 1.0) / 2.0)
-        ranked.append({**item, "confidence": confidence, "similarity": float(score)})
+    Нужно UI: перед запуском анализа предложить открыть сохранённый
+    результат или пересчитать заново. Кэш — в памяти процесса, поэтому
+    после перезапуска бэкенда available=False, а не «устаревший профиль».
+    """
+    if not messages:
+        return {
+            "available": False,
+            "createdAt": None,
+            "ageSeconds": None,
+            "computeRequested": runtime.current().requested,
+            "computeMode": runtime.current().mode,
+            "computeFingerprint": runtime.fingerprint(),
+        }
+    info = _cache_info(
+        _profile_cache_key(
+            username,
+            messages,
+            datetimes,
+            dates,
+            message_meta,
+            subscriptions,
+            profile_history,
+            utc_offset,
+            scope,
+            chat_id,
+            activity_event_count,
+            corpus_stats,
+            discovery_messages,
+            discovery_dates,
+            discovery_message_meta,
+        )
+    )
+    compute = {
+        "computeRequested": runtime.current().requested,
+        "computeMode": runtime.current().mode,
+        "computeFingerprint": runtime.fingerprint(),
+    }
+    if not info:
+        return {"available": False, "createdAt": None, "ageSeconds": None, **compute}
+    return {"available": True, **info, **compute}
 
-    ranked.sort(key=lambda item: item["confidence"], reverse=True)
-    return ranked[:top_n]
 
+def analyze_profile(
+    username: str,
+    messages: list[str],
+    datetimes: list | None = None,
+    dates: list | None = None,
+    message_meta: list[dict] | None = None,
+    use_cache: bool = True,
+    subscriptions: list[str] | None = None,
+    profile_history: dict | None = None,
+    utc_offset: int | None = None,
+    source_chat_index: int | None = None,
+    scope: str = "user",
+    chat_id: str | None = None,
+    activity_event_count: int | None = None,
+    corpus_stats: dict | None = None,
+    discovery_messages: list[str] | None = None,
+    discovery_dates: list | None = None,
+    discovery_message_meta: list[dict] | None = None,
+) -> ProfileAnalysisResponse:
+    """dates — ISO-даты параллельно messages (для разметки чанков Laya).
 
-def analyze_profile(username: str, messages: list[str]) -> ProfileAnalysisResponse:
+    message_meta — необязательные метаданные сообщений из экспорта Telegram
+    ({"forwarded": bool, ...}), параллельно messages. Нужны риск-модулю:
+    форвард — не речь автора. Без них чужая речь определяется по тексту.
+
+    subscriptions — названия каналов/групп из полного экспорта: второй
+    источник интересов (п.1 ТЗ). profile_history — разобранный раздел
+    «Информация об аккаунте» (п.2 ТЗ), уже в виде dict схемы.
+
+    utc_offset — часовой пояс пользователя (п.3 ТЗ). None — взять из
+    настроек установки; если и там пусто, показываются только «тихие часы».
+
+    use_cache=False — принудительный пересчёт: кэш читается, но не
+    используется, а свежий результат его перезаписывает.
+    """
     started = perf_counter()
     logger.info("Analyze profile started: username='%s', messages=%s", username, len(messages))
     if not messages:
         raise HTTPException(status_code=400, detail="Список сообщений пуст")
 
-    cache_key = _make_cache_key(username, messages)
-    cached = _cache_get(cache_key)
-    if cached:
-        logger.info("Analyze profile cache hit: username='%s'", username)
-        return cached.model_copy(update={"meta": cached.meta.model_copy(update={"usedCache": True})})
-
-    full_text_raw = " ".join(messages)
-    lang, lang_conf = detect_language(full_text_raw)
-
-    limited_for_patterns = messages[: settings.max_messages_for_patterns]
-    limited_for_clustering = messages[: settings.max_messages_for_clustering]
-
-    processed_messages = [preprocess_text(msg) for msg in limited_for_patterns]
-    all_lemmas = [word for msg in processed_messages for word in msg]
-
-    if not all_lemmas:
-        raise HTTPException(status_code=400, detail="В сообщениях нет значимых слов для анализа")
-
-    # 1. Эмоциональный анализ
-    tonality, emotions = _analyze_emotions(messages)
-
-    # 2. Ключевые слова (TF-IDF по всему корпусу)
-    keywords = _extract_keywords(processed_messages)
-
-    # 3. Интересы и занятость: локальный evidence pipeline + QA по сжатому контексту
-    interests = _extract_interests_dynamic(messages)
-
-    # 4. Речевые паттерны
-    patterns = _extract_patterns(processed_messages)
-
-    # 5. Демография + стиль
-    gender, gender_conf = _detect_gender_smart(messages)
-    comm_style, comm_style_conf = _analyze_communication_style_detailed(messages, tonality)
-
-    age, age_conf = _detect_age_by_rubert(messages)
-
-    occupation, occ_conf = _extract_occupation_smart(messages)
-
-    age_conf = _clamp_confidence(age_conf)
-    gender_conf = _clamp_confidence(gender_conf)
-    occ_conf = _clamp_confidence(occ_conf)
-    comm_style_conf = _clamp_confidence(comm_style_conf)
-
-    response = ProfileAnalysisResponse(
-        username=username,
-        demographics=Demographics(
-            age=age,
-            ageConfidence=age_conf,
-            gender=gender,
-            genderConfidence=gender_conf,
-            occupation=occupation,
-            occupationConfidence=occ_conf,
-        ),
-        topicsAndInterests=interests if interests else [_unknown_interest()],
-        nlpAnalysis=NlpAnalysis(
-            tonality=Tonality(**tonality),
-            emotions=emotions,
-            communicationStyle=comm_style,
-            communicationStyleConfidence=comm_style_conf,
-            speechPatterns=patterns if patterns else [],
-            keywords=keywords,
-        ),
-        meta=AnalysisMeta(
-            usedCache=False,
-            processedMessages=len(messages),
-            messagesUsedForPatterns=min(len(processed_messages), settings.max_messages_for_patterns),
-            messagesUsedForInterests=min(len(limited_for_clustering), len(messages)),
-            sentimentSampleSize=min(len(messages), settings.emotion_sample_size),
-            language=lang,
-            languageConfidence=lang_conf,
-        ),
+    scope = "chat" if scope == "chat" else "user"
+    risk_flags = _forwarded_flags(messages, message_meta)
+    discovery_corpus = (
+        list(discovery_messages)
+        if discovery_messages is not None
+        else list(messages)
     )
-    _cache_set(cache_key, response)
+    discovery_corpus_dates = (
+        list(discovery_dates)
+        if discovery_dates is not None
+        else list(dates or [])
+    )
+    discovery_corpus_meta = (
+        list(discovery_message_meta)
+        if discovery_message_meta is not None
+        else list(message_meta or [])
+    )
+    discovery_flags = _forwarded_flags(discovery_corpus, discovery_corpus_meta)
+    chat_scope = scope == "chat"
+    corpus_stats = dict(corpus_stats or {})
+
+    cache_key = _profile_cache_key(
+        username,
+        messages,
+        datetimes,
+        dates,
+        message_meta,
+        subscriptions,
+        profile_history,
+        utc_offset,
+        scope,
+        chat_id,
+        activity_event_count,
+        corpus_stats,
+        discovery_messages,
+        discovery_dates,
+        discovery_message_meta,
+    )
+    if use_cache:
+        cached = _cache_get(cache_key)
+        expected_risk_status = "completed" if settings.risk_enabled else "disabled"
+        expected_risk_mode = (
+            "high-recall"
+            if settings.risk_enabled and settings.risk_discovery_enabled
+            else "gated"
+        )
+        # Ошибка риска не кэшируется, но проверка совместимости защищает и от
+        # старой/чужой записи: completed нельзя выдать за disabled, и наоборот.
+        # Старый профиль без discovery не считается высокоточным результатом.
+        if (
+            cached
+            and cached.meta.riskStatus == expected_risk_status
+            and cached.meta.riskMode == expected_risk_mode
+            and (
+                expected_risk_mode != "high-recall"
+                or cached.riskDiscovery.status in {"completed", "partial"}
+            )
+        ):
+            logger.info("Analyze profile cache hit: username='%s'", username)
+            # Кэш хранит рассчитанные факты, но не должен замораживать форму
+            # текста отчёта. Пересобираем report текущим сборщиком, чтобы
+            # старые записи не возвращали цитаты или report-level дисклеймер.
+            profile_data = cached.model_dump()
+            try:
+                fresh_report = ReportBlock(**_build_report(profile_data))
+            except Exception:
+                logger.exception("Cached report rebuilding failed")
+                fresh_report = ReportBlock()
+            return cached.model_copy(update={
+                "report": fresh_report,
+                "meta": cached.meta.model_copy(
+                    update={"usedCache": True, "timingsMs": {}}
+                ),
+            })
+    else:
+        logger.info("Analyze profile cache bypassed: username='%s'", username)
+
+    with request_scope() as request_scope_obj:
+        full_text_raw = " ".join(messages)
+        lang, lang_conf = detect_language(full_text_raw)
+
+        limited_for_patterns = messages[: settings.max_messages_for_patterns]
+        limited_for_clustering = messages[: settings.max_messages_for_clustering]
+
+        with stage("preprocess"):
+            processed_messages = [preprocess_text(msg) for msg in limited_for_patterns]
+        all_lemmas = [word for msg in processed_messages for word in msg]
+
+        if not all_lemmas:
+            raise HTTPException(status_code=400, detail="В сообщениях нет значимых слов для анализа")
+
+        # 1. Тональность: распределение pos/neu/neg по сообщениям + динамика
+        # и грубость. Эмоции как категории в профиль не выносятся, но их
+        # разметка остаётся источником тональности.
+        date_list = list(dates or [])
+        with stage("emotions"):
+            tonality, emotions, emotion_details = _emotion_details(messages)
+            sentiment = build_sentiment(messages, date_list, emotion_details)
+
+        # 2. Ключевые слова (частота существительных по сообщениям)
+        with stage("keywords"):
+            keywords = _extract_keywords(processed_messages)
+
+        # 3. Интересы: по умолчанию включены (INTERESTS_ENABLED=1).
+        # Кластеризация — отдельный признак профиля, а не decision-слой Laya.
+        rich_messages = []
+        for i, message in enumerate(messages):
+            meta = dict((message_meta or [])[i]) if i < len(message_meta or []) else {}
+            rich_messages.append({
+                **meta,
+                "text": message,
+                "author": str(meta.get("author") or username),
+                "date": date_list[i] if i < len(date_list) else "",
+            })
+        interests = []
+        if settings.interests_enabled:
+            with stage("interests"):
+                interests = _extract_interests_dynamic(rich_messages)
+                # П.1 ТЗ: подписки — второй источник тем. Кластеры по
+                # названиям каналов сливаются с темами переписки, источник
+                # остаётся видимым (messages / subscriptions / both).
+                if subscriptions:
+                    channel_interests = _extract_channel_interests(subscriptions)
+                    if channel_interests:
+                        interests = _merge_interests(interests, channel_interests)
+                # Слияние возвращает словари (в них есть source), а кластеры
+                # переписки — InterestScore. Дальше нужен один тип: и LLM-
+                # проверка, и ответ API работают с полями модели.
+                interests = [
+                    item if isinstance(item, InterestScore) else InterestScore(**item)
+                    for item in interests
+                ]
+
+        # 4. Речевые паттерны
+        with stage("patterns"):
+            patterns = _extract_patterns(processed_messages, messages)
+
+        # 5. Демография + стиль
+        if chat_scope:
+            gender = "Не применимо к профилю чата"
+            age = "Не применимо к профилю чата"
+            gender_conf = 0.0
+            age_conf = 0.0
+            gender_debug = {"source": "not-applicable", "note": "Персональный пол не определяется для группы"}
+            age_debug = {"source": "not-applicable", "note": "Персональный возраст не определяется для группы"}
+            birthday_age = {}
+            events = {}
+            gender_consistency_precheck = None
+        else:
+            with stage("demographics"):
+                gender, gender_conf = _detect_gender_smart(rich_messages)
+                # Пол и возраст — две независимые половины стадии, обе проходят
+                # по всей переписке. Отметка показывает, что работа идёт, а не
+                # встала на одном проценте.
+                report_progress(0.45)
+                age, age_conf = _detect_age_by_rubert(rich_messages)
+                # Дата рождения из профиля — прямой факт, сильнее любых текстовых
+                # маркеров. Маркеры остаются фолбэком и видны в ageDebug.
+                birthday_age = age_from_birthday(
+                    ((profile_history or {}).get("fields") or {}).get("birthday", ""),
+                    reference=_last_message_date(date_list),
+                )
+                if birthday_age.get("age"):
+                    age = birthday_age["age"]
+                    age_conf = birthday_age["confidence"]
+                flat_for_age = "\n".join(
+                    str(message.get("text", "") or "") for message in rich_messages
+                )
+                # Раскладка пола: по ней видно, какие слова и в каких клаузах
+                # дали вес каждой стороне. Нужно для разбора сомнительных вердиктов.
+                gender_debug = gender_debug_report(
+                    "\n".join(str(message.get("text", "") or "") for message in rich_messages)
+                )
+                # Раскладка возраста: вес каждой категории по маркерам этапа.
+                age_debug = age_report(flat_for_age)
+                # Оценка по событиям (год окончания школы, стаж, армия, дети).
+                # Заполняется всегда, даже если вердикт вынесен по маркерам:
+                # иначе не видно, что конкретные даты в тексте были и что они
+                # дали. Источник «events» ставится, только если вердикт совпал
+                # с медианой событий.
+                reference_date = _last_message_date(date_list)
+                events = age_events_report(
+                    flat_for_age,
+                    reference_year=reference_date.year if reference_date else None,
+                )
+                if events.get("signals"):
+                    age_debug.update(
+                        {
+                            "eventsLow": events.get("low"),
+                            "eventsHigh": events.get("high"),
+                            "eventsMedian": events.get("years"),
+                            "eventsConfidence": events.get("confidence", 0.0),
+                            "eventsSignals": events.get("signals", []),
+                            "eventsNote": events.get("note", ""),
+                        }
+                    )
+                if (
+                    not birthday_age.get("age")
+                    and explicit_age_years(flat_for_age) is None
+                    and events.get("years") is not None
+                ):
+                    band = age_band_for_years(int(events["years"]))
+                    if band and age == band[0]:
+                        age_debug["source"] = "events"
+                        age_debug["ageYears"] = int(events["years"])
+                        age_debug["note"] = (
+                            f"Оценка по событиям: {events['low']}–{events['high']} лет, "
+                            f"медиана {events['years']}."
+                        )
+                if birthday_age:
+                    age_debug["source"] = (
+                        "birthday" if birthday_age.get("age") else age_debug["source"]
+                    )
+                    age_debug["note"] = str(birthday_age.get("note") or "")
+                    if birthday_age.get("ageYears") is not None:
+                        age_debug["ageYears"] = int(birthday_age["ageYears"])
+                # Проверка конфликта рода по формам автора — до LLM: модель
+                # может промолчать, но «я сказала» при мужском вердикте обязано
+                # быть видно.
+                gender_consistency_precheck = gender_consistency_report(
+                    gender, gender_debug
+                )
+
+        # 6. Занятость, активность и места считаются ДО риск-стадии: эти
+        # правила не зависят от моделей риска, а LLM-проверка профиля должна
+        # идти раньше LLM риска, чтобы одна и та же модель загрузилась один
+        # раз, а не дважды.
+        if chat_scope:
+            occupation = "Не применимо к профилю чата"
+            occ_conf = 0.0
+            occupation_evidence: list[str] = []
+        else:
+            with stage("occupation"):
+                occupation, occ_conf = _extract_occupation_smart(rich_messages)
+            occupation_evidence = []
+            if not _is_unknown_occupation(occupation, occ_conf):
+                try:
+                    occupation_evidence = _occupation_evidence(rich_messages, occupation)
+                except Exception:
+                    logger.exception("Occupation evidence extraction failed")
+                    occupation_evidence = []
+
+        age_conf = _clamp_confidence(age_conf)
+        gender_conf = _clamp_confidence(gender_conf)
+        occ_conf = _clamp_confidence(occ_conf)
+
+        # 7. Временные паттерны активности (P0: по полю date экспорта)
+        with stage("activity"):
+            activity_dict = _analyze_activity(datetimes)
+            # coverage = доля сообщений с валидными датами от всех сообщений
+            try:
+                denominator = activity_event_count if chat_scope else len(messages)
+                activity_dict["coverage"] = round(
+                    min(int(activity_dict.get("totalWithDates", 0)) / max(int(denominator or 0), 1), 1.0), 2
+                )
+            except (TypeError, ValueError, ZeroDivisionError):
+                activity_dict["coverage"] = 0.0
+
+        if chat_scope:
+            activity_dict["chronotype"] = "Не применимо к профилю чата"
+            activity_dict["timezoneNote"] = "График использует нормализованные даты экспорта; общий часовой пояс чата не определяется."
+            location_dict = {
+                "value": "Не применимо к профилю чата",
+                "confidence": 0.0,
+                "evidence": [],
+                "method": "not-applicable",
+                "locations": [],
+                "timezoneNote": "Часовой пояс не определяется для агрегированного профиля чата.",
+            }
+        else:
+            # 8. Предполагаемое местоположение (P0: само-упоминания + газетир + NER).
+            # Часовой пояс считается позже, когда к местам добавятся найденные
+            # LLM: пояс выводится именно по месту, поэтому порядок важен.
+            with stage("location"):
+                location_dict = _detect_location(messages, language=lang)
+
+        # 9. LLM-проверка профиля (опция): возраст, места, занятость и
+        # намеренная смена рода. Правила остаются базой; модель дополняет их
+        # только там, где ответ подкреплён дословной цитатой. Слой стоит до
+        # риск-стадии, потому что использует ту же LLM.
+        profile_llm_result: dict = {}
+        gender_consistency = gender_consistency_precheck or None
+        occupation_source = "not-applicable" if chat_scope else "text"
+        if not chat_scope and settings.profile_llm_enabled:
+            try:
+                if settings.profile_llm_free_models:
+                    try:
+                        from app.services import model_registry, risk_gliner
+
+                        risk_gliner.release()
+                        model_registry.release_embedding()
+                    except Exception:
+                        logger.exception("Profile LLM: освобождение памяти не удалось")
+                with stage("profile.llm"):
+                    profile_llm_result = _analyze_profile_llm(
+                        messages,
+                        gender_debug=gender_debug,
+                        occupation=occupation,
+                        age=age,
+                        locations=[
+                            str(item.get("name") or "")
+                            for item in (location_dict.get("locations") or [])
+                        ],
+                        person_name=str(
+                            ((profile_history or {}).get("fields") or {}).get(
+                                "first_name", ""
+                            )
+                        ),
+                        interests=[
+                            item.model_dump()
+                            for item in interests
+                            if not _is_placeholder_interest(item)
+                        ],
+                        reference_year=(
+                            reference_date.year if reference_date else None
+                        ),
+                    )
+            except Exception:
+                logger.exception("Profile LLM stage failed, продолжаем по правилам")
+                profile_llm_result = {}
+
+            llm_min_conf = float(settings.profile_llm_min_confidence)
+
+            llm_age = (profile_llm_result or {}).get("age")
+            if llm_age:
+                age_debug["llmYears"] = int(llm_age["years"])
+                age_debug["llmConfidence"] = round(float(llm_age["confidence"]), 2)
+                age_debug["llmQuote"] = str(llm_age.get("quote") or "")[:220]
+                age_debug["llmNote"] = (
+                    f"LLM: {llm_age['years']} лет по цитате «{llm_age.get('quote')}»."
+                )
+                # Факт из даты рождения сильнее любой оценки по тексту.
+                if (
+                    not birthday_age.get("age")
+                    and float(llm_age["confidence"]) >= llm_min_conf
+                ):
+                    band = age_band_for_years(int(llm_age["years"]))
+                    if band:
+                        age = band[0]
+                        age_conf = min(0.95, 0.55 + 0.4 * float(llm_age["confidence"]))
+                        age_debug["source"] = "llm"
+                        age_debug["ageYears"] = int(llm_age["years"])
+                        age_debug["note"] = (
+                            f"{llm_age['years']} лет по цитате "
+                            f"«{llm_age.get('quote')}» — ответ LLM, не дата рождения."
+                        )
+
+            llm_occupation = (profile_llm_result or {}).get("occupation")
+            if llm_occupation and float(llm_occupation["confidence"]) >= llm_min_conf:
+                title = str(llm_occupation["title"]).strip()
+                quote = str(llm_occupation.get("quote") or "")
+                if _same_occupation(occupation, title):
+                    occ_conf = max(occ_conf, float(llm_occupation["confidence"]))
+                    occupation_source = "both"
+                    if quote and quote not in occupation_evidence:
+                        occupation_evidence = (occupation_evidence + [quote])[:3]
+                else:
+                    # Правило могло взять служебную фразу с высокой
+                    # уверенностью («срок обучения 5 лет»), поэтому при
+                    # валидном ответе LLM его слово решающее: модель видит
+                    # клаузу целиком, а не первые четыре слова после зачина.
+                    occupation = title
+                    occ_conf = max(0.55, float(llm_occupation["confidence"]))
+                    occupation_source = "llm"
+                    occupation_evidence = [quote]
+
+            llm_locations = (profile_llm_result or {}).get("locations") or []
+            if llm_locations:
+                merged: dict[str, dict] = {
+                    str(item.get("name") or "").lower(): dict(item)
+                    for item in (location_dict.get("locations") or [])
+                    if item.get("name")
+                }
+                for item in llm_locations:
+                    name = str(item.get("name") or "").strip()
+                    quote = str(item.get("quote") or "").strip()
+                    if not name or not _is_plausible_location(name, quote):
+                        continue
+                    key = name.lower()
+                    confidence = float(item.get("confidence") or 0.0)
+                    current = merged.get(key)
+                    if current is None:
+                        merged[key] = {
+                            "name": name[:60],
+                            "confidence": round(min(0.95, confidence), 2),
+                            "evidence": [quote] if quote else [],
+                            "method": "llm",
+                        }
+                        continue
+                    current["confidence"] = round(
+                        min(
+                            0.95,
+                            max(float(current.get("confidence") or 0.0), confidence) + 0.03,
+                        ),
+                        2,
+                    )
+                    evidence = list(current.get("evidence") or [])
+                    if quote and quote not in evidence and len(evidence) < 2:
+                        evidence.append(quote)
+                    current["evidence"] = evidence
+                    if "+llm" not in str(current.get("method") or ""):
+                        current["method"] = f"{current.get('method') or 'rules'}+llm"
+                ordered = sorted(
+                    merged.values(),
+                    key=lambda item: -float(item.get("confidence") or 0.0),
+                )[:5]
+                if ordered:
+                    primary = ordered[0]
+                    location_dict["locations"] = ordered
+                    location_dict["value"] = str(primary.get("name") or "")[:60]
+                    location_dict["confidence"] = round(
+                        float(primary.get("confidence") or 0.0), 2
+                    )
+                    location_dict["evidence"] = list(primary.get("evidence") or [])
+                    location_dict["method"] = str(primary.get("method") or "llm")
+
+            llm_consistency = (profile_llm_result or {}).get("genderConsistency")
+            if llm_consistency and float(llm_consistency["confidence"]) >= llm_min_conf:
+                gender_consistency = {
+                    **llm_consistency,
+                    "source": "llm",
+                }
+            elif profile_llm_result.get("genderChecked"):
+                if gender_consistency:
+                    # Формы обоих родов есть, но LLM не считает смену
+                    # намеренной. Конфликт не скрываем — добавляем её вывод
+                    # к разбору, чтобы было видно, кто что сказал.
+                    gender_consistency["note"] = (
+                        str(gender_consistency.get("note") or "").strip()
+                        + " LLM не подтвердила намеренность: возможно, "
+                        "шутка, цитата или опечатка."
+                    ).strip()
+                else:
+                    # Слой проверял род и не нашёл конфликта. Это не
+                    # молчание модели, а ответ «расхождений нет».
+                    gender_consistency = {
+                        "mismatch": False,
+                        "direction": "",
+                        "confidence": 0.0,
+                        "quote": "",
+                        "note": "LLM проверила род: намеренной смены не найдено.",
+                        "source": "llm",
+                    }
+            if gender_consistency and gender_consistency.get("mismatch"):
+                # Вердикт по морфологии не переписываем: снижаем уверенность
+                # и показываем причину. Подмена пола была бы вторым вердиктом
+                # без разметки.
+                conflict_conf = float(gender_consistency.get("confidence") or 0.0)
+                gender_conf = _clamp_confidence(
+                    gender_conf * (1.0 - 0.4 * conflict_conf)
+                )
+
+            # Темы интересов модель видела как кандидатов кластеризации.
+            # Она может убрать «ахахаха», но не добавить тему, которой не
+            # было: нового списка она не возвращает, только keep по id.
+            if profile_llm_result.get("interestsChecked"):
+                interests = _apply_interest_review(
+                    interests, profile_llm_result.get("interests") or []
+                )
+
+            if profile_llm_result and settings.profile_llm_release_after_use:
+                # Всегда выгружаем после проверки профиля: дальше идёт
+                # GLiNER (quality-режим сканирует все сообщения), и 2B вместе
+                # с ним не влезает в 5.6 ГБ VRAM. Риск-слой загрузит модель
+                # заново только когда дойдёт до своих кандидатов.
+                _release_profile_llm()
+
+        # 9b. Часовой пояс (п.3 ТЗ) — по найденным местам, включая места от
+        # LLM. Ручной выбор пояса убран: пояс города — факт из IANA, а не
+        # настройка. Явное смещение в датах остаётся сильнее. `reference` —
+        # дата последнего сообщения: летнее время зависит от даты, и
+        # пересчитывать профиль через полгода с другим смещением нельзя.
+        if not chat_scope:
+            with stage("timezone"):
+                location_dict.update(
+                    _estimate_timezone(
+                        datetimes,
+                        activity_dict.get("hourlyCounts"),
+                        user_offset=_effective_utc_offset(utc_offset),
+                        locations=location_dict.get("locations"),
+                        reference=_last_message_date(date_list),
+                    )
+                )
+
+        # 10. Риск: основной high-recall поиск сообщений + отдельный legacy
+        # participation-вердикт. Поиск не фильтрует новости/третьих лиц и
+        # возвращает кандидатов человеку; категории остаются подтверждённым
+        # legacy-слоем. Стадия идёт до стиля, чтобы GLiNER не конкурировал с Laya.
+        risk_items: list[dict] = []
+        discovery_result: dict | None = None
+        discovery_status = "disabled"
+        discovery_note = ""
+        verdict_error = False
+        risk_status = "completed"
+        risk_note = ""
+        if not settings.risk_enabled:
+            risk_status = "disabled"
+            risk_note = "Проверка категорий риска отключена настройками."
+            discovery_note = risk_note
+        elif not settings.risk_discovery_enabled and not settings.risk_verdict_enabled:
+            risk_status = "disabled"
+            risk_note = "Поиск сообщений и дополнительный каскад категорий риска отключены."
+            discovery_note = "Поиск сообщений-кандидатов отключён настройками."
+        else:
+            with stage("risk"):
+                try:
+                    if settings.risk_discovery_enabled:
+                        try:
+                            discovery_result = _discover_risk(
+                                discovery_corpus,
+                                forwarded=discovery_flags or None,
+                                dates=discovery_corpus_dates,
+                            )
+                            discovery_status = "completed"
+                        except Exception:
+                            logger.exception("Risk discovery failed")
+                            discovery_status = "error"
+                            discovery_note = "Поиск сообщений-кандидатов не завершился из-за ошибки."
+                    if settings.risk_verdict_enabled:
+                        try:
+                            risk_items = _analyze_risk(
+                                messages, forwarded=risk_flags or None, dates=date_list
+                            )
+                        except Exception:
+                            logger.exception("Risk verdict analysis failed")
+                            verdict_error = True
+                            risk_note = "Проверка категорий риска не завершилась из-за ошибки."
+                    if discovery_status == "error" or verdict_error:
+                        risk_status = "error"
+                        if not risk_note:
+                            risk_note = discovery_note
+                    else:
+                        risk_status = "completed"
+                finally:
+                    # Discovery работает перед legacy-каскадом и может грузить
+                    # те же модели. Если legacy выключен, risk.py их не отпустит.
+                    if settings.risk_discovery_enabled:
+                        from app.services import risk_discovery as _risk_discovery
+                        from app.services import risk_embed, risk_gliner
+
+                        if settings.risk_gliner_release_after_use:
+                            risk_gliner.release()
+                        if settings.risk_embed_release_after_use:
+                            risk_embed.release()
+                            _risk_discovery.reset_anchor_cache()
+        risk_discovery_block = _discovery_block(
+            discovery_result,
+            enabled=bool(settings.risk_enabled and settings.risk_discovery_enabled),
+            status=discovery_status,
+            note=discovery_note,
+            message_meta=discovery_corpus_meta,
+            dates=discovery_corpus_dates,
+            source_chat_index=source_chat_index,
+        )
+
+        # 11. Контакты и ссылки автора: телефоны, email, адреса, соцсети,
+        # мессенджеры, прочие ссылки. Только извлечение по тексту — моделей
+        # нет, поэтому стадия стоит после риска и не мешает выгрузке guard.
+        if chat_scope:
+            identifiers_dict = {"note": "Контакты участников не собираются в профиле чата"}
+        else:
+            with stage("identifiers"):
+                try:
+                    identifiers_dict = _extract_identifiers(messages, date_list, risk_flags or None)
+                except Exception:
+                    logger.exception("Identifier extraction failed, continuing without block")
+                    identifiers_dict = {}
+
+        # 11b. Ссылки как признак: куда ведут, что за ресурс, о чём тема и
+        # нет ли совпадения с Республиканским списком. Только правила и
+        # морфология — моделей нет, поэтому стадия стоит рядом с контактами.
+        if chat_scope:
+            links_dict = {"note": "Ссылки участников не собираются в профиле чата"}
+        else:
+            with stage("links"):
+                try:
+                    links_dict = _analyze_links(messages, date_list, risk_flags or None)
+                except Exception:
+                    logger.exception("Link profile failed, continuing without block")
+                    links_dict = {}
+
+        # 12. Стиль: Laya загружается последней, чтобы не встречаться в
+        # памяти с GLiNER/LLM-адъюдикатором.
+        if chat_scope:
+            comm_style = "Не применимо к профилю чата"
+            comm_style_conf = 0.0
+        else:
+            with stage("style"):
+                comm_style, comm_style_conf = _analyze_communication_style_detailed(rich_messages, tonality)
+        comm_style_conf = _clamp_confidence(comm_style_conf)
+
+        occupation_evidence = [
+            str(quote)[:220]
+            for quote in occupation_evidence
+            if str(quote or "").strip()
+        ][:3]
+
+        response = ProfileAnalysisResponse(
+            username=username,
+            demographics=Demographics(
+                age=age,
+                ageConfidence=age_conf,
+                gender=gender,
+                genderConfidence=gender_conf,
+                occupation=occupation,
+                occupationConfidence=occ_conf,
+                occupationSource=occupation_source,
+                occupationEvidence=occupation_evidence,
+                genderDebug=GenderDebug(**gender_debug),
+                ageDebug=AgeDebug(**age_debug),
+                genderConsistency=(
+                    GenderConsistency(**gender_consistency)
+                    if gender_consistency
+                    else None
+                ),
+            ),
+            topicsAndInterests=interests if interests else [_unknown_interest()],
+            nlpAnalysis=NlpAnalysis(
+                tonality=Tonality(**tonality),
+                emotions=emotions if settings.emotions_block_enabled else [],
+                sentiment=SentimentProfile(**sentiment),
+                communicationStyle=comm_style,
+                communicationStyleConfidence=comm_style_conf,
+                speechPatterns=patterns if patterns else [],
+                keywords=keywords,
+            ),
+            activity=ActivityProfile(**activity_dict),
+            location=LocationGuess(**location_dict),
+            riskCategories=[RiskCategory(**item) for item in risk_items],
+            riskDiscovery=risk_discovery_block,
+            identifiers=IdentifiersBlock(**identifiers_dict),
+            links=LinkProfileBlock(**links_dict),
+            profileHistory=ProfileHistoryBlock(**(profile_history or {})),
+            report=ReportBlock(),
+            meta=AnalysisMeta(
+                usedCache=False,
+                processedMessages=len(messages),
+                messagesUsedForPatterns=min(len(processed_messages), settings.max_messages_for_patterns),
+                messagesUsedForInterests=min(len(limited_for_clustering), settings.max_messages_for_clustering) if interests else 0,
+                sentimentSampleSize=min(len(messages), settings.emotion_sample_size),
+                language=lang,
+                languageConfidence=lang_conf,
+                computeMode=runtime.current().mode,
+                computeRequested=runtime.current().requested,
+                computeDtype=runtime.dtype_name(),
+                computeFallbackReason=runtime.current().fallback_reason,
+                computeFingerprint=runtime.fingerprint(),
+                analysisSignature=analysis_signature("profile"),
+                modelDevices=_model_devices(),
+                riskStatus=risk_status,
+                riskNote=risk_note,
+                riskMode=(
+                    "high-recall"
+                    if settings.risk_enabled and settings.risk_discovery_enabled
+                    else "gated"
+                ),
+                scope=scope,
+                chatId=chat_id or corpus_stats.get("chatId", ""),
+                authorCount=int(corpus_stats.get("authorCount", 0)),
+                unknownAuthorCount=int(corpus_stats.get("unknownAuthorCount", 0)),
+                sourceMessageCount=int(corpus_stats.get("sourceMessageCount", len(messages))),
+                activityEventCount=int(corpus_stats.get("activityEventCount", activity_event_count if activity_event_count is not None else len(messages))),
+                skippedService=int(corpus_stats.get("skippedService", 0)),
+                skippedForwarded=int(corpus_stats.get("skippedForwarded", 0)),
+                mediaOnlyCount=int(corpus_stats.get("mediaOnlyCount", 0)),
+                disabledPersonalStages=list(corpus_stats.get("disabledPersonalStages", [])),
+                sourceSchemaVersion=SOURCE_SCHEMA_VERSION,
+            ),
+        )
+        # 7b. Проверяемые источники: точные реплики для цитат и область
+        # расчёта для агрегатов. Не меняют вердикты и confidence.
+        with stage("sources"):
+            source_map = _build_report_sources(
+                response.model_dump(),
+                messages,
+                message_meta,
+                date_list,
+                subscriptions,
+                profile_history,
+                source_chat_index,
+                datetimes,
+                activity_event_count,
+                discovery_corpus,
+                discovery_corpus_meta,
+                discovery_corpus_dates,
+            )
+            response.reportSources = {
+                key: [ReportSource(**source) for source in sources]
+                for key, sources in source_map.items()
+            }
+        # 8. Текстовый отчёт (P0: сводка + детали, без цитат и дисклеймера)
+        with stage("report"):
+            try:
+                response.report = ReportBlock(**_build_report(response.model_dump()))
+            except Exception:
+                logger.exception("Report building failed")
+                response.report = ReportBlock()
+        response.meta = response.meta.model_copy(update={"timingsMs": dict(request_scope_obj.timings)})
+    # Ошибка риска — временный сбой, а не профиль «без сигналов». Такой
+    # результат возвращается владельцу, но не переиспользуется следующим
+    # запросом: следующая попытка должна завершить проверку.
+    if risk_status != "error":
+        _cache_set(cache_key, response)
     elapsed_ms = round((perf_counter() - started) * 1000)
     logger.info(
         "Analyze profile finished: username='%s', keywords=%s, interests=%s, patterns=%s, elapsed_ms=%s",
@@ -319,1048 +1275,12 @@ def analyze_profile(username: str, messages: list[str]) -> ProfileAnalysisRespon
     return response
 
 
-# ---------------------------------------------------------------------------
-# Эмоции (cointegrated/rubert-tiny2-cedr-emotion)
-# ---------------------------------------------------------------------------
-
-def _analyze_emotions(messages: list[str]) -> tuple[dict[str, int], list[dict]]:
-    emotion_pipe = get_emotion_pipeline()
-    if not emotion_pipe:
-        return {"positive": 33, "neutral": 34, "negative": 33, "confidence": 0.0}, []
-
-    sample = messages[-settings.emotion_sample_size:]
-    try:
-        results = emotion_pipe(sample)
-    except Exception:
-        return {"positive": 33, "neutral": 34, "negative": 33, "confidence": 0.0}, []
-
-    emotion_totals: dict[str, float] = {}
-    emotion_counts: dict[str, int] = {}
-    for result in results:
-        if not isinstance(result, list):
-            result = [result]
-        for r in result:
-            label = _normalize_emotion_label(r["label"])
-            emotion_totals[label] = emotion_totals.get(label, 0) + r["score"]
-            emotion_counts[label] = emotion_counts.get(label, 0) + 1
-
-    total_score = sum(emotion_totals.values()) or 1
-    emotions_pct = {k: round((v / total_score) * 100) for k, v in emotion_totals.items()}
-
-    sentiment = {"positive": 0, "neutral": 0, "negative": 0}
-    for emotion, pct in emotions_pct.items():
-        category = EMOTION_TO_SENTIMENT.get(emotion, "neutral")
-        sentiment[category] += pct
-
-    sent_total = max(sum(sentiment.values()), 1)
-    tonality = {k: round(v / sent_total * 100) for k, v in sentiment.items()}
-    tonality["confidence"] = round(max(tonality["positive"], tonality["neutral"], tonality["negative"]) / 100, 2)
-
-    top_emotions = sorted(emotions_pct.items(), key=lambda x: x[1], reverse=True)
-    emotions_list = [
-        EmotionScore(
-            label=label,
-            percentage=pct,
-            confidence=round((emotion_totals.get(label, 0.0) / max(emotion_counts.get(label, 1), 1)), 2),
-        )
-        for label, pct in top_emotions
-        if pct >= 3
-    ][:8]
-
-    return tonality, [e.model_dump() for e in emotions_list]
-
-
-# ---------------------------------------------------------------------------
-# Ключевые слова
-# ---------------------------------------------------------------------------
-
-def _extract_keywords(processed_messages: list[list[str]]) -> list[dict]:
-    started = perf_counter()
-    all_lemmas = [word for msg in processed_messages for word in msg]
-    if not all_lemmas:
-        return [KeywordScore(keyword="анализ", confidence=0.0).model_dump()]
-
-    try:
-        morph = get_morph()
-        
-        # Собираем уникальные существительные из каждого сообщения 
-        # (чтобы считалась частота по сообщениям, а не количество повторений в одном)
-        document_nouns: list[str] = []
-        for msg in processed_messages:
-            unique_nouns_in_msg = set()
-            for lemma in msg:
-                if _is_noise_lemma(lemma):
-                    continue
-                parse = morph.parse(lemma)[0]
-                if "NOUN" in parse.tag.grammemes:
-                    unique_nouns_in_msg.add(parse.normal_form)
-            document_nouns.extend(unique_nouns_in_msg)
-
-        # Если нашли существительные — используем Counter вместо тяжелого itemset mining
-        if document_nouns:
-            counts = Counter(document_nouns)
-            # Берем топ-12 самых частых слов
-            top_singles = counts.most_common(12)
-            
-            if top_singles:
-                # Максимальная частота для нормализации (уверенности)
-                max_count = top_singles[0][1] 
-                return [
-                    KeywordScore(
-                        keyword=word,
-                        confidence=round(count / max_count, 2),
-                    ).model_dump()
-                    for word, count in top_singles
-                ]
-
-        # Fallback: TF-IDF по всем леммам (оставлен без изменений)
-        vectorizer = TfidfVectorizer(max_features=200)
-        tfidf = vectorizer.fit_transform([" ".join(all_lemmas)])
-        feature_names = vectorizer.get_feature_names_out().tolist()
-        scores = tfidf.toarray()[0]
-        top_indices = scores.argsort()[-10:][::-1]
-        top_pairs = [(feature_names[i], float(scores[i])) for i in top_indices if scores[i] > 0]
-        max_score = max((s for _, s in top_pairs), default=0.0) or 1.0
-        return [
-            KeywordScore(keyword=w, confidence=round(s / max_score, 2)).model_dump()
-            for w, s in top_pairs
-        ]
-    except Exception:
-        # Добавлено логирование ошибки, чтобы не было "тихого" падения
-        logger.exception("Keyword extraction failed, using fallback stub")
-        return [KeywordScore(keyword="анализ", confidence=0.0).model_dump()]
-    finally:
-        logger.info(
-            "Keyword extraction done: messages=%s, elapsed_ms=%s", 
-            len(processed_messages), 
-            round((perf_counter() - started) * 1000)
-        )
-
-
-def _extract_frequent_keywords(processed_messages: list[list[str]], limit: int = 20) -> list[str]:
-    """Return bounded frequent terms for the QA context.
-
-    Full FP-growth can explode on chat data with a wide vocabulary. For the QA
-    context we only need stable topical signals, so document frequency is safer.
-    """
-    if not processed_messages:
-        return []
-
-    max_messages = min(len(processed_messages), settings.max_messages_for_patterns, 800)
-    document_frequency = Counter()
-    for msg in processed_messages[:max_messages]:
-        terms = {word for word in msg if not _is_noise_lemma(word)}
-        document_frequency.update(terms)
-
-    min_count = 2 if max_messages >= 20 else 1
-    return [
-        word
-        for word, count in document_frequency.most_common(limit)
-        if count >= min_count
-    ]
-
-
-def _find_evidence_messages(messages: list[str], terms: list[str], limit: int = 3) -> list[str]:
-    normalized_terms = [term.lower() for term in terms if term and len(term) > 2]
-    if not normalized_terms:
-        return []
-
-    evidence = []
-    for message in reversed(messages):
-        text = str(message).strip()
-        text_lower = text.lower()
-        if any(term in text_lower for term in normalized_terms):
-            evidence.append(text[:220])
-        if len(evidence) >= limit:
-            break
-    return list(reversed(evidence))
-
-
-def _select_qa_source_messages(messages: list[str], terms: list[str], limit: int = 18) -> list[str]:
-    normalized_terms = [term.lower() for term in terms if term and len(term) > 2]
-    selected: list[str] = []
-    seen = set()
-
-    for message in reversed(messages):
-        text = str(message).strip()
-        if not text or text in seen:
-            continue
-        text_lower = text.lower()
-        if normalized_terms and any(term in text_lower for term in normalized_terms):
-            selected.append(text[:260])
-            seen.add(text)
-        if len(selected) >= limit:
-            break
-
-    if len(selected) < min(6, limit):
-        for message in reversed(messages):
-            text = str(message).strip()
-            if not text or text in seen:
-                continue
-            selected.append(text[:260])
-            seen.add(text)
-            if len(selected) >= limit:
-                break
-
-    return list(reversed(selected))
-
-
-def _build_profile_signal_context(messages: list[str], processed_messages: list[list[str]]) -> dict:
-    keyword_scores = _extract_keywords(processed_messages)
-    keywords = [item["keyword"] for item in keyword_scores if item.get("confidence", 0.0) > 0]
-    frequent_keywords = _extract_frequent_keywords(processed_messages)
-    full_text = " ".join(messages)
-    dictionary_text = " ".join([full_text, " ".join(keywords), " ".join(frequent_keywords)])
-    qa_source_messages = _select_qa_source_messages(messages, [*keywords, *frequent_keywords])
-
-    profile_stub = {
-        "keywords": keywords,
-        "frequent_keywords": frequent_keywords,
-        "qa_source_messages": qa_source_messages,
-    }
-    profile_text = _build_profile_embedding_text(profile_stub)
-    embedding_interests = _rank_taxonomy("interest", profile_text, top_n=12)
-    interest_matches = match_interests(dictionary_text, top_n=10)
-
-    interest_candidates_by_name: dict[str, dict] = {}
-    for item in embedding_interests:
-        evidence = _find_evidence_messages(messages, [item["name"], *keywords, *frequent_keywords])
-        confidence = _clamp_confidence(item["confidence"])
-        if evidence:
-            confidence = _clamp_confidence(confidence + 0.04)
-        interest_candidates_by_name[item["name"].lower()] = {
-            "name": item["name"],
-            "confidence": confidence,
-            "embeddingScore": round(float(item.get("similarity", 0.0)), 4),
-            "keywordScore": 0.0,
-            "evidence": evidence,
-        }
-
-    for item in interest_matches:
-        terms = [str(item["name"]), *keywords, *frequent_keywords]
-        evidence = _find_evidence_messages(messages, terms)
-        keyword_score = _clamp_confidence(float(item.get("score", 0.0)))
-        score = _clamp_confidence(0.35 + (0.45 * keyword_score))
-        if evidence:
-            score = _clamp_confidence(score + 0.05)
-        key = str(item["name"]).lower()
-        existing = interest_candidates_by_name.get(key)
-        if existing:
-            existing["confidence"] = _clamp_confidence(max(existing["confidence"], score) + 0.08)
-            existing["keywordScore"] = keyword_score
-            if not existing["evidence"]:
-                existing["evidence"] = evidence
-        else:
-            interest_candidates_by_name[key] = {
-                "name": item["name"],
-                "confidence": score,
-                "embeddingScore": 0.0,
-                "keywordScore": keyword_score,
-                "evidence": evidence,
-            }
-
-    interest_candidates = list(interest_candidates_by_name.values())
-    interest_candidates.sort(key=lambda item: item["confidence"], reverse=True)
-
-    context_lines = [
-        "Ключевые слова: " + ", ".join(keywords[:16]),
-        "Частые слова: " + ", ".join(frequent_keywords[:16]),
-        "Кандидаты интересов:",
-    ]
-    for item in interest_candidates[:8]:
-        evidence = " | ".join(item["evidence"]) if item["evidence"] else "нет цитат"
-        context_lines.append(f"- {item['name']} confidence={item['confidence']:.2f}; цитаты: {evidence}")
-
-    context_lines.append("Сообщения-источники для QA:")
-    for idx, message in enumerate(qa_source_messages, start=1):
-        context_lines.append(f"{idx}. {message}")
-
-    return {
-        "keyword_scores": keyword_scores,
-        "keywords": keywords,
-        "frequent_keywords": frequent_keywords,
-        "interests": interest_candidates,
-        "qa_source_messages": qa_source_messages,
-        "profile_text": profile_text,
-        "context": "\n".join(context_lines)[:5000],
-    }
-
-
-def _qa_select_from_candidates(question: str, context: str, candidates: list[dict]) -> dict | None:
-    if not candidates:
-        return None
-
-    qa = get_model("qa")
-    if not qa:
-        return None
-
-    try:
-        answer = qa(question=question, context=context)
-    except Exception:
-        logger.exception("QA candidate selection failed")
-        return None
-
-    answer_text = str(answer.get("answer", "")).lower()
-    answer_score = _clamp_confidence(answer.get("score"), 0.0)
-    if not answer_text or answer_score < 0.08:
-        return None
-
-    for candidate in candidates:
-        name = str(candidate["name"])
-        if name.lower() in answer_text or any(part.lower() in answer_text for part in name.split("/") if len(part.strip()) > 4):
-            selected = candidate.copy()
-            selected["confidence"] = _clamp_confidence(max(float(candidate["confidence"]), answer_score))
-            return selected
-    return None
-
-
-def _extract_interests_from_signal_context(signal_context: dict) -> list[InterestScore]:
-    candidates = signal_context.get("interests", [])
-    if not candidates:
-        return [_unknown_interest()]
-
-    selected = _qa_select_from_candidates(
-        "Какой главный интерес пользователя указан в кандидатах интересов?",
-        signal_context.get("context", ""),
-        candidates,
-    )
-
-    ranked = candidates[:]
-    if selected:
-        ranked = [
-            selected if item["name"] == selected["name"] else item
-            for item in ranked
-        ]
-        ranked.sort(key=lambda item: item["confidence"], reverse=True)
-
-    results = [
-        InterestScore(name=item["name"], confidence=_clamp_confidence(item["confidence"]))
-        for item in ranked[:8]
-        if float(item.get("confidence", 0.0)) >= 0.52
-    ]
-    return results or [_unknown_interest()]
-
-
-def _select_ranked_occupation(signal_context: dict) -> tuple[str, float]:
-    profile_text = signal_context.get("profile_text") or _build_profile_embedding_text(signal_context)
-    ranked = _rank_taxonomy("occupation", profile_text, top_n=3)
-    if not ranked:
-        return "Не определена (мало данных)", 0.0
-
-    best = ranked[0]
-    second_conf = float(ranked[1]["confidence"]) if len(ranked) > 1 else 0.0
-    confidence = _clamp_confidence(best.get("confidence"), 0.0)
-    similarity = float(best.get("similarity", 0.0))
-    margin = confidence - second_conf
-
-    if similarity < 0.16 or confidence < 0.56 or margin < 0.025:
-        return "Не определена (мало данных)", 0.0
-    return str(best["name"]), confidence
-
-
-def _extract_occupation_from_signal_context(signal_context: dict) -> tuple[str, float]:
-    context = signal_context.get("context", "")
-    if not context.strip():
-        return "Не определена (мало данных)", 0.0
-
-    qa = get_model("qa")
-    if not qa:
-        return "Не определена (мало данных)", 0.0
-
-    questions = [
-        "Кем работает пользователь?",
-        "Какая профессия или занятость пользователя явно указана в сообщениях?",
-        "Чем занимается пользователь?",
-    ]
-
-    best_answer = ""
-    best_score = 0.0
-    try:
-        for question in questions:
-            result = qa(question=question, context=context)
-            score = _clamp_confidence(result.get("score"), 0.0)
-            answer = str(result.get("answer", "")).strip().strip(".,!?:; ")
-            if score > best_score:
-                best_score = score
-                best_answer = answer
-    except Exception:
-        logger.exception("Occupation QA over signal context failed")
-        return "Не определена (мало данных)", 0.0
-
-    if best_score < 0.18 or len(best_answer) < 3:
-        return _select_ranked_occupation(signal_context)
-
-    low = best_answer.lower()
-    invalid_answers = {
-        "не определена", "не определено", "нет", "нет данных", "данных мало",
-        "пользователь", "сообщения", "ключевые слова",
-    }
-    if low in invalid_answers or low in CUSTOM_NOISE_WORDS:
-        return _select_ranked_occupation(signal_context)
-
-    return best_answer[:80].capitalize(), best_score
-
-
-def semantic_search_messages(
-    query: str,
-    messages: list[str],
-    top_k: int = 5,
-    min_score: float = 0.2,
-) -> list[dict]:
-    started = perf_counter()
-    logger.info(
-        "Semantic search started: query_len=%s, messages=%s, top_k=%s, min_score=%.2f",
-        len((query or "").strip()),
-        len(messages),
-        top_k,
-        min_score,
-    )
-    clean_query = (query or "").strip()
-    if not clean_query:
-        raise HTTPException(status_code=400, detail="Пустой запрос semantic поиска")
-    if not messages:
-        raise HTTPException(status_code=400, detail="Нет сообщений для semantic поиска")
-
-    model = get_embedding_model()
-    indexed_candidates: list[tuple[int, str]] = [
-        (i, m) for i, m in enumerate(messages) if isinstance(m, str) and m.strip()
-    ]
-    if not indexed_candidates:
-        raise HTTPException(status_code=400, detail="Нет текстовых сообщений для semantic поиска")
-    if len(indexed_candidates) > settings.semantic_max_messages:
-        indexed_candidates = indexed_candidates[-settings.semantic_max_messages:]
-
-    limit = max(1, min(int(top_k or 5), 20))
-    floor = max(0.0, min(float(min_score or 0.0), 1.0))
-
-    candidate_messages = [m for _, m in indexed_candidates]
-    candidate_indices = [i for i, _ in indexed_candidates]
-
-    messages_key = _make_messages_key(candidate_messages)
-    cached_embeddings = _semantic_cache_get(messages_key)
-    if cached_embeddings:
-        cached_messages, message_embeddings, cached_token_sets = cached_embeddings
-        logger.info("Semantic cache hit: messages=%s", len(cached_messages))
-    else:
-        cached_messages = candidate_messages
-        embed_started = perf_counter()
-        cached_token_sets = [set(preprocess_text(m)) for m in cached_messages]
-
-        model_name = getattr(settings, "embedding_model_name", "") or ""
-        use_e5_prefix = "e5" in model_name.lower()
-        passages = [f"passage: {m}" if use_e5_prefix else m for m in cached_messages]
-        message_embeddings = model.encode(passages, convert_to_tensor=True, normalize_embeddings=True)
-
-        _semantic_cache_set(messages_key, (cached_messages, message_embeddings, cached_token_sets))
-        logger.info(
-            "Semantic cache miss: embedded_messages=%s, elapsed_ms=%s",
-            len(cached_messages),
-            round((perf_counter() - embed_started) * 1000),
-        )
-
-    query_tokens = set(preprocess_text(clean_query))
-    model_name = getattr(settings, "embedding_model_name", "") or ""
-    use_e5_prefix = "e5" in model_name.lower()
-    query_text = f"query: {clean_query}" if use_e5_prefix else clean_query
-    query_embedding = model.encode([query_text], convert_to_tensor=True, normalize_embeddings=True)
-    sims = util.cos_sim(query_embedding, message_embeddings)[0]
-
-    scored = []
-    for idx, score in enumerate(sims.tolist()):
-        cos_value = float(score)
-        tokens = cached_token_sets[idx] if idx < len(cached_token_sets) else set()
-        denom = max(len(query_tokens | tokens), 1)
-        jaccard = (len(query_tokens & tokens) / denom) if query_tokens else 0.0
-        value = 0.88 * cos_value + 0.12 * jaccard
-        if value >= floor:
-            scored.append(
-                {
-                    "message": cached_messages[idx],
-                    "score": round(value, 4),
-                    "index": int(candidate_indices[idx]) if idx < len(candidate_indices) else idx,
-                }
-            )
-
-    scored.sort(key=lambda item: item["score"], reverse=True)
-    result = scored[:limit]
-    logger.info("Semantic search finished: returned=%s, elapsed_ms=%s", len(result), round((perf_counter() - started) * 1000))
-    return result
-
-
-def semantic_search_chat(
-    chat: dict,
-    query: str,
-    top_users: int = 5,
-    per_user_k: int = 2,
-    min_score: float = 0.25,
-) -> list[dict]:
-    started = perf_counter()
-    clean_query = (query or "").strip()
-    if not clean_query:
-        raise HTTPException(status_code=400, detail="Пустой запрос semantic поиска по чату")
-
-    raw_messages = chat.get("messages", []) or []
-    if not isinstance(raw_messages, list) or not raw_messages:
-        raise HTTPException(status_code=400, detail="В чате нет сообщений для поиска")
-
-    # Собираем кандидатов: (messageIndex в export, userId, userName, text)
-    candidates: list[tuple[int, str, str, str]] = []
-    for i, msg in enumerate(raw_messages):
-        if not isinstance(msg, dict):
-            continue
-        if msg.get("type") != "message":
-            continue
-        uid = msg.get("from_id")
-        name = msg.get("from")
-        if not uid or not name:
-            continue
-        text = extract_text(msg.get("text"))
-        if not text or not text.strip():
-            continue
-        candidates.append((i, str(uid), str(name), text))
-
-    if not candidates:
-        raise HTTPException(status_code=400, detail="Нет текстовых сообщений с отправителями для поиска")
-
-    # Ограничиваем объём: берём хвост чата (обычно он наиболее актуален).
-    if len(candidates) > settings.semantic_max_messages:
-        candidates = candidates[-settings.semantic_max_messages :]
-
-    limit_users = max(1, min(int(top_users or 5), 20))
-    limit_per_user = max(1, min(int(per_user_k or 2), 5))
-    floor = max(0.0, min(float(min_score or 0.0), 1.0))
-
-    model = get_embedding_model()
-    texts = [t for _, _, _, t in candidates]
-    message_indices = [i for i, _, _, _ in candidates]
-    user_ids = [uid for _, uid, _, _ in candidates]
-    user_names = [name for _, _, name, _ in candidates]
-
-    messages_key = _make_messages_key(texts)
-    cached_embeddings = _semantic_cache_get(messages_key)
-    if cached_embeddings:
-        cached_texts, message_embeddings, cached_token_sets = cached_embeddings
-        logger.info("Telegram semantic cache hit: messages=%s", len(cached_texts))
-    else:
-        cached_texts = texts
-        cached_token_sets = [set(preprocess_text(m)) for m in cached_texts]
-
-        model_name = getattr(settings, "embedding_model_name", "") or ""
-        use_e5_prefix = "e5" in model_name.lower()
-        passages = [f"passage: {m}" if use_e5_prefix else m for m in cached_texts]
-        embed_started = perf_counter()
-        message_embeddings = model.encode(passages, convert_to_tensor=True, normalize_embeddings=True)
-        _semantic_cache_set(messages_key, (cached_texts, message_embeddings, cached_token_sets))
-        logger.info(
-            "Telegram semantic cache miss: embedded_messages=%s, elapsed_ms=%s",
-            len(cached_texts),
-            round((perf_counter() - embed_started) * 1000),
-        )
-
-    query_tokens = set(preprocess_text(clean_query))
-    model_name = getattr(settings, "embedding_model_name", "") or ""
-    use_e5_prefix = "e5" in model_name.lower()
-    query_text = f"query: {clean_query}" if use_e5_prefix else clean_query
-    query_embedding = model.encode([query_text], convert_to_tensor=True, normalize_embeddings=True)
-    sims = util.cos_sim(query_embedding, message_embeddings)[0]
-
-    # Сообщения ранжируем, потом агрегируем по пользователям.
-    message_hits: list[dict] = []
-    for local_idx, cos_score in enumerate(sims.tolist()):
-        cos_value = float(cos_score)
-        tokens = cached_token_sets[local_idx] if local_idx < len(cached_token_sets) else set()
-        denom = max(len(query_tokens | tokens), 1)
-        jaccard = (len(query_tokens & tokens) / denom) if query_tokens else 0.0
-        score = 0.88 * cos_value + 0.12 * jaccard
-        if score < floor:
-            continue
-        message_hits.append(
-            {
-                "userId": user_ids[local_idx],
-                "name": user_names[local_idx],
-                "message": cached_texts[local_idx],
-                "score": float(score),
-                "messageIndex": int(message_indices[local_idx]) if local_idx < len(message_indices) else int(local_idx),
-            }
-        )
-
-    message_hits.sort(key=lambda x: x["score"], reverse=True)
-
-    users: dict[str, dict] = {}
-    for hit in message_hits:
-        uid = hit["userId"]
-        entry = users.get(uid)
-        if not entry:
-            entry = {"userId": uid, "name": hit["name"], "score": hit["score"], "matches": []}
-            users[uid] = entry
-        entry["score"] = max(float(entry["score"]), float(hit["score"]))
-        if len(entry["matches"]) < limit_per_user:
-            entry["matches"].append(
-                {
-                    "message": hit["message"],
-                    "score": round(float(hit["score"]), 4),
-                    "messageIndex": hit["messageIndex"],
-                }
-            )
-
-    results = sorted(users.values(), key=lambda x: x["score"], reverse=True)[:limit_users]
-    # Подправим формат score
-    for r in results:
-        r["score"] = round(float(r["score"]), 4)
-    logger.info("Telegram semantic search finished: users=%s, elapsed_ms=%s", len(results), round((perf_counter() - started) * 1000))
-    return results
-
-
-# ---------------------------------------------------------------------------
-# Речевые паттерны
-# ---------------------------------------------------------------------------
-
-def _extract_patterns(processed_messages: list[list[str]]) -> list[SpeechPatternScore]:
-    transactions = []
-    max_messages = min(len(processed_messages), settings.max_messages_for_patterns, 600)
-    term_counts = Counter(
-        word
-        for msg in processed_messages[:max_messages]
-        for word in set(msg)
-        if not _is_noise_lemma(word)
-    )
-    allowed_terms = {
-        word
-        for word, _count in term_counts.most_common(80)
-    }
-    for msg in processed_messages[:max_messages]:
-        terms = sorted({word for word in msg if word in allowed_terms})
-        if len(terms) >= 2:
-            transactions.append(terms[:10])
-
-    if len(transactions) < settings.min_pattern_messages:
-        return []
-
-    try:
-        pair_counts = Counter()
-        antecedent_counts = Counter()
-        for terms in transactions:
-            for idx, antecedent in enumerate(terms):
-                antecedent_counts[antecedent] += 1
-                for consequent in terms[idx + 1:]:
-                    pair_counts[(antecedent, consequent)] += 1
-
-        min_pair_count = max(2, round(len(transactions) * settings.pattern_min_support))
-        scored_pairs = []
-        for (antecedent, consequent), count in pair_counts.items():
-            confidence = count / max(antecedent_counts.get(antecedent, 1), 1)
-            if count >= min_pair_count and confidence >= settings.pattern_min_confidence:
-                scored_pairs.append((antecedent, consequent, confidence, count))
-
-        scored_pairs.sort(key=lambda item: (item[2], item[3]), reverse=True)
-        patterns = []
-        for antecedent, consequent, confidence, _count in scored_pairs[:5]:
-            if antecedent != consequent:
-                patterns.append(
-                    SpeechPatternScore(
-                        pattern=f"Связка: '{antecedent}' + '{consequent}'",
-                        confidence=round(float(confidence), 2),
-                    )
-                )
-        return patterns
-    except Exception:
-        # Добавлено логирование ошибки
-        logger.exception("Speech patterns extraction failed")
-        return []
-
-
-# ---------------------------------------------------------------------------
-# Демография и стиль коммуникации
-# ---------------------------------------------------------------------------
-
-
-# Глобальная переменная для кэширования модели в оперативной памяти
-_ZERO_SHOT_CLASSIFIER = None
-
-def get_zero_shot_classifier():
-    """Ленивая загрузка RuBERT-tiny для Zero-Shot классификации."""
-    global _ZERO_SHOT_CLASSIFIER
-    if _ZERO_SHOT_CLASSIFIER is None:
-        logger.info("Загрузка модели rubert-tiny-bilingual-nli...")
-        try:
-            # device=-1 означает использование CPU. 
-            # Если на сервере есть GPU (NVIDIA) и установлен CUDA, поменяйте на device=0
-            _ZERO_SHOT_CLASSIFIER = pipeline(
-                "zero-shot-classification",
-                model="cointegrated/rubert-tiny-bilingual-nli",
-                device=-1 
-            )
-            logger.info("Модель rubert-tiny-bilingual-nli успешно загружена.")
-        except Exception as e:
-            logger.error(f"Ошибка при загрузке Zero-Shot модели: {e}")
-            return None
-    return _ZERO_SHOT_CLASSIFIER
-
-
-
-def _detect_age_by_rubert(messages: list[str]) -> tuple[str, float]:
-    """Определение возраста пользователя: безопасные эвристики + Zero-Shot NLI."""
-    if not messages:
-        return "Не определен", 0.0
-
-    full_text = " ".join(messages)
-
-    # 1. БЕЗОПАСНАЯ ЭВРИСТИКА (Только явные фразы от первого лица)
-    
-    # Ищем фразы "мне 16", "мне 22 года" (с границами слов, чтобы не вырвать из контекста)
-    age_match = re.search(r'(?i)(?:^|\s)мне\s+(?:уже\s+|исполнилось\s+)?(\d{1,2})(?:\s+(?:лет|год|года))?(?:\s|[.,!?]|$)', full_text)
-    if age_match:
-        try:
-            age_num = int(age_match.group(1))
-            if 7 < age_num < 100:  # Игнорируем странные цифры
-                if age_num < 18:
-                    return "Подросток (до 18)", 0.95
-                elif age_num <= 25:
-                    return "Молодой (18-25)", 0.95
-                elif age_num <= 45:
-                    return "Взрослый (25-45)", 0.95
-                else:
-                    return "Старший (45+)", 0.95
-        except ValueError:
-            pass
-            
-    # Только однозначные фразы (никаких одиночных слов "класс", "школа" или "пара")
-    teen_phrases = r'(?i)\b(я в \d{1,2} классе|перешел в \d{1,2} класс|мои одноклассники|наша училка|задали домашку)\b'
-    if re.search(teen_phrases, full_text):
-        return "Подросток (до 18)", 0.85
-
-    student_phrases = r'(?i)\b(я на \d унике|мои одногруппники|пишу курсач|моя зачетка)\b'
-    if re.search(student_phrases, full_text):
-        return "Молодой (18-25)", 0.85
-
-    # 2. ПОДГОТОВКА ТЕКСТА ДЛЯ НЕЙРОСЕТИ
-    classifier = get_zero_shot_classifier()
-    if not classifier:
-        return "Не определен", 0.0
-
-    # Набираем с конца целые сообщения (не режем слова)
-    valid_messages = []
-    current_len = 0
-    for msg in reversed(messages):
-        msg_clean = msg.strip()
-        if not msg_clean:
-            continue
-        if current_len + len(msg_clean) > 1500:
-            break
-        valid_messages.insert(0, msg_clean)
-        current_len += len(msg_clean) + 1
-
-    text_block = " ".join(valid_messages)
-    
-    if not text_block:
-        return "Не определен", 0.0
-
-    # Используем более нейтральные термины, чтобы избежать ложных срабатываний
-    candidate_labels = [
-        "подросток", 
-        "молодой студент", 
-        "взрослый человек", 
-        "пожилой человек"
-    ]
-
-    try:
-        # 3. ИНФЕРЕНС ZERO-SHOT
-        result = classifier(
-            text_block, 
-            candidate_labels, 
-            hypothesis_template="Этот текст написал {}.",
-            multi_label=False
-        )
-
-        labels = result["labels"]
-        scores = result["scores"]
-        
-        best_label_raw = labels[0]
-        confidence = float(scores[0])
-        second_confidence = float(scores[1]) if len(scores) > 1 else 0.0
-
-        age_map = {
-            "подросток": "Подросток (до 18)",
-            "молодой студент": "Молодой (18-25)",
-            "взрослый человек": "Взрослый (25-45)",
-            "пожилой человек": "Старший (45+)"
-        }
-
-        # Отсекаем, если модель угадывает (уверенность меньше 28% или разрыв между 1 и 2 местом мизерный)
-        if confidence < 0.28 or (confidence - second_confidence < 0.05):
-            return "Не определен", 0.0
-
-        return age_map.get(best_label_raw, "Не определен"), round(confidence, 2)
-
-    except Exception as e:
-        logger.exception(f"Ошибка во время Zero-Shot классификации возраста: {e}")
-        return "Не определен", 0.0
-
-_TOXICITY_PIPELINE = None
-
-
-def get_toxicity_pipeline():
-    """Ленивая загрузка модели для анализа токсичности и стиля."""
-    global _TOXICITY_PIPELINE
-    if _TOXICITY_PIPELINE is None:
-        logger.info("Загрузка модели rubert-tiny-toxicity...")
-        try:
-            # Модель возвращает вероятности для классов: 
-            # 0: non-toxic, 1: insult, 2: obscenity, 3: threat, 4: dangerous
-            _TOXICITY_PIPELINE = pipeline(
-                "text-classification",
-                model="cointegrated/rubert-tiny-toxicity",
-                top_k=None, # Просим вернуть баллы по всем категориям сразу
-                device=-1
-            )
-            logger.info("Модель rubert-tiny-toxicity загружена.")
-        except Exception as e:
-            logger.error(f"Не удалось загрузить модель токсичности: {e}")
-    return _TOXICITY_PIPELINE
-
-
-def _analyze_communication_style_detailed(messages: list[str], tonality: dict) -> tuple[str, float]:
-    pipe = get_toxicity_pipeline()
-    if not pipe or not messages:
-        return "Нейтральный стиль общения.", 0.0
-
-    # Берем срез последних сообщений для анализа стиля (макс 30)
-    sample = messages[-30:]
-    try:
-        results = pipe(sample)
-    except Exception:
-        return "Сбалансированный стиль.", 0.5
-
-    # Агрегируем оценки
-    scores = {"non-toxic": 0.0, "insult": 0.0, "obscenity": 0.0, "threat": 0.0, "dangerous": 0.0}
-    count = len(results)
-
-    for res in results:
-        for label_obj in res:
-            label = label_obj["label"]
-            scores[label] += label_obj["score"]
-
-    # Вычисляем среднее
-    avg_scores = {k: v / count for k, v in scores.items()}
-    
-    # Логика формирования описания стиля
-    style_parts = []
-    
-    # 1. Проверка на токсичность (индикаторы неадекватности)
-    toxic_level = 1.0 - avg_scores["non-toxic"]
-    
-    if avg_scores["obscenity"] > 0.2:
-        style_parts.append("Часто использует ненормативную лексику.")
-    if avg_scores["insult"] > 0.2:
-        style_parts.append("Склонен к переходу на личности и оскорблениям.")
-    if avg_scores["threat"] > 0.1:
-        style_parts.append("В сообщениях могут проскальзывать скрытые или прямые угрозы.")
-
-    # 2. Если токсичности нет, смотрим на тональность (из вашего старого кода)
-    if not style_parts:
-        if tonality["positive"] > 45:
-            style_parts.append("Доброжелательный, вежливый и позитивный стиль.")
-        elif tonality["negative"] > 35:
-            style_parts.append("Скептичный, критикующий, но в рамках приличия.")
-        else:
-            style_parts.append("Спокойный, нейтральный и информативный стиль общения.")
-
-    # 3. Добавим уверенность (confidence)
-    # За уверенность возьмем вероятность доминирующего стиля
-    confidence = round(max(avg_scores.values()), 2)
-    
-    return " ".join(style_parts), confidence
-
-
-def _is_valid_interest(word: str) -> bool:
-    """Проверяет через Zero-Shot, является ли слово реальным интересом."""
-    classifier = get_model("age") # Используем уже загруженный rubert-tiny
-    if not classifier:
-        return True # Если модель не загружена, пропускаем всё
-
-    # Гипотеза: "Это слово описывает хобби, интерес или сферу деятельности"
-    labels = ["интерес или тема", "мусорное слово или сленг"]
-    try:
-        res = classifier(word, labels, hypothesis_template="Это слово — {}.", multi_label=False)
-        # Если вероятность того, что это интерес, выше чем у мусора
-        return res["labels"][0] == "интерес или тема" and res["scores"][0] > 0.6
-    except:
-        return True
-
-_MODELS = {
-    "nlp": None,
-    "age": None,
-    "qa": None,
-    "ner": None,
-    "emotion": None
-}
-
-def get_model(name):
-    if name not in _MODELS:
-        raise KeyError(f"Unknown model: {name}")
-    if _MODELS[name] is None:
-        logger.info(f"Загрузка модели: {name}...")
-        try:
-            if name == "nlp":
-                _MODELS["nlp"] = spacy.load("ru_core_news_md")
-            elif name == "age":
-                _MODELS["age"] = pipeline("zero-shot-classification", model="cointegrated/rubert-tiny-bilingual-nli")
-            elif name == "qa":
-                _MODELS["qa"] = pipeline("question-answering", model="timpal0l/mdeberta-v3-base-squad2")
-            elif name == "ner":
-                _MODELS["ner"] = pipeline("ner", model="DeepPavlov/rubert-base-cased-conversational-ner", aggregation_strategy="simple")
-        except Exception:
-            logger.exception("Model load failed: %s", name)
-            return None
-    return _MODELS[name]
-
-# --- 1. АВТОНОМНЫЕ ИНТЕРЕСЫ (SpaCy + Freq) ---
-
-def _extract_interests_dynamic(messages: list[str]) -> list[InterestScore]:
-    processed_messages = [preprocess_text(msg) for msg in messages[-settings.max_messages_for_clustering:]]
-    signal_context = _build_profile_signal_context(messages, processed_messages)
-    signal_results = _extract_interests_from_signal_context(signal_context)
-    if signal_results and not all(_is_placeholder_interest(item) for item in signal_results):
-        return signal_results
-
-    nlp = get_model("nlp")
-    if not nlp:
-        return signal_results or [_unknown_interest()]
-
-    docs = nlp.pipe(messages[-100:])
-    
-    candidates = []
-    for doc in docs:
-        for token in doc:
-            lemma = token.lemma_.lower()
-            if (token.pos_ in {"NOUN", "PROPN"} and 
-                not token.is_stop and 
-                not _is_noise_lemma(lemma) and
-                len(lemma) > 3):
-                candidates.append(token.lemma_.capitalize())
-
-    if not candidates:
-        return [InterestScore(name="Мало данных", confidence=0.0)]
-
-    # 1. Берем самые частотные (например, топ-15)
-    raw_top = Counter(candidates).most_common(15)
-    
-    # 2. Просим нейросеть "отфильтровать" этот список
-    valid_interests = []
-    total_msgs = max(len(messages), 1)
-
-    for name, count in raw_top:
-        # Проверяем слово нейросетью
-        if _is_valid_interest(name):
-            rel_freq = count / total_msgs
-            conf = min(0.95, round(0.4 + rel_freq, 2))
-            valid_interests.append(InterestScore(name=name, confidence=conf))
-            
-        # Ограничиваем итоговый список (топ-8)
-        if len(valid_interests) >= 8:
-            break
-
-    if not valid_interests:
-        return [InterestScore(name="Интересы не выражены", confidence=0.0)]
-
-    return valid_interests
-
-    
-# --- 2. АВТОНОМНАЯ ЗАНЯТОСТЬ (QA + NER) ---
-
-def _extract_occupation_smart(messages: list[str]) -> tuple[str, float]:
-    # Если сообщений совсем мало, не мучаем модель
-    if len(messages) < 5:
-        return "Не определена (мало данных)", 0.0
-
-    processed_messages = [preprocess_text(msg) for msg in messages[-settings.max_messages_for_clustering:]]
-    signal_context = _build_profile_signal_context(messages, processed_messages)
-    signal_occupation = _extract_occupation_from_signal_context(signal_context)
-    if not _is_unknown_occupation(*signal_occupation):
-        return signal_occupation
-
-    return "Не определена (мало данных)", 0.0
-
-# --- 3. ОПРЕДЕЛЕНИЕ ПОЛА (SpaCy Dependency) ---
-
-def _detect_gender_smart(messages: list[str]) -> tuple[str, float]:
-    nlp = get_model("nlp")
-    if not nlp:
-        return "Не определен", 0.0
-
-    m_score, f_score = 0, 0
-    
-    for doc in nlp.pipe(messages[-200:]):
-        for token in doc:
-            if token.pos_ == "VERB" and "Number=Sing" in str(token.morph):
-                # Проверяем, относится ли глагол к автору (подлежащее "я")
-                is_author = any(t.lemma_ == "я" and t.dep_ == "nsubj" for t in token.children)
-                
-                gender = token.morph.get("Gender")
-                weight = 3.0 if is_author else 0.5 # Вес выше, если есть местоимение "я"
-                
-                if "Masc" in gender: m_score += weight
-                elif "Fem" in gender: f_score += weight
-
-    total = m_score + f_score
-    if total < 2: return "Не определен", 0.0
-    
-    if m_score > f_score:
-        return "Мужской", round(m_score / total, 2)
-    return "Женский", round(f_score / total, 2)
-
-# --- 4. ВОЗРАСТ (RuBERT Zero-Shot) ---
-
-def _extract_entities(messages: list[str]) -> dict[str, list[str]]:
-    """Извлекает сущности (Организации, Места, Имена) через SpaCy."""
-    nlp = get_model("nlp")
-    if not nlp or not messages:
-        return {"ORG": [], "PER": [], "LOC": []}
-
-    # Объединяем сообщения для анализа
-    full_text = " ".join(messages[-50:]) # Берем последние 50 сообщений
-    doc = nlp(full_text)
-    
-    entities = {"ORG": set(), "PER": set(), "LOC": set()}
-    
-    # SpaCy по умолчанию помечает сущности в doc.ents
-    for ent in doc.ents:
-        # ent.label_ может быть: ORG (организация), PER (личность), LOC (место/GPE)
-        if ent.label_ in entities:
-            # Очищаем от мусора и добавляем
-            clean_name = ent.text.strip().replace("##", "")
-            if len(clean_name) > 2:
-                entities[ent.label_].add(clean_name)
-
-    return {k: list(v) for k, v in entities.items()}
-
-_QA_PIPELINE = None
-
-def get_qa_pipeline():
-    global _QA_PIPELINE
-    if _QA_PIPELINE is None:
-        # Модель mDeBERTa — одна из лучших для русского языка в задачах вопрос-ответ
-        _QA_PIPELINE = pipeline(
-            "question-answering", 
-            model="timpal0l/mdeberta-v3-base-squad2",
-            device=-1
-        )
-    return _QA_PIPELINE
-
-
-_EMOTION_LABEL_RU_MAP = {
-    "joy": "радость",
-    "happiness": "счастье",
-    "sadness": "грусть",
-    "anger": "гнев",
-    "fear": "страх",
-    "disgust": "отвращение",
-    "surprise": "удивление",
-    "no_emotion": "нейтральное",
-}
-
-
-def _normalize_emotion_label(label: str) -> str:
-    l = str(label).strip().lower()
-    l = re.sub(r"\s+", " ", l)
-    return _EMOTION_LABEL_RU_MAP.get(l, l)
+__all__ = [
+    "analyze_profile",
+    "semantic_search_messages",
+    "semantic_search_chat",
+    "get_model",
+    "get_laya_agent",
+    "get_embedding_model",
+    "get_emotion_pipeline",
+]

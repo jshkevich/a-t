@@ -1,41 +1,15 @@
-# Скрытые файлы и мусор
-__pycache__/
-*.pyc
-
-# Папки с зависимостями (ОБЯЗАТЕЛЬНО!)
-node_modules/
-venv/
-env/
-
-# Сборки фронтенда
-dist/
-build/
-
-# Файлы с паролями и ключами (ОБЯЗАТЕЛЬНО!)
-.env
-
-
-# Logs
-logs
+frontend/node_modules/
+frontend/dist/
+backend/.pytest_cache/
+**/__pycache__/
+*.py[cod]
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+*.zip
+*.tar.gz
+.tmp-ui/
+backend/restricted_sources.json
+backend/eval-data/
+.env
+.env.*
+**/message*.json
+**/result.json

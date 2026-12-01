@@ -1,0 +1,36 @@
+# GPU-режим: те же сервисы, но torch с CUDA и COMPUTE_MODE=cuda.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml build backend
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+#
+# Требуется NVIDIA-драйвер и NVIDIA Container Toolkit на хосте
+# (`nvidia-smi` должен работать, `docker run --gpus all ...` — тоже).
+# Индекс CUDA подобран под драйвер: для более нового драйвера переопределите
+# TORCH_INDEX_URL, например cu128.
+#
+# Режим можно не задавать жёстко: COMPUTE_MODE=auto сам выберет GPU, если
+# он виден контейнеру. cuda здесь — чтобы сборка без видеокарты честно
+# откатилась в CPU с предупреждением в логах, а не падала.
+
+services:
+  backend:
+    build:
+      context: ./backend
+      args:
+        TORCH_INDEX_URL: ${TORCH_INDEX_URL:-https://download.pytorch.org/whl/cu126}
+    environment:
+      - COMPUTE_MODE=cuda
+      # Дополнительный participation-каскад идёт только по кандидатам.
+      # Основной high-recall discovery проверяет все сегменты отдельно.
+      - RISK_GLINER_SCAN_ALL=0
+      # На GPU GLiNER дешевле держать в памяти: загрузка 30–50 с, а профиль
+      # считается на каждом запросе. На CPU база оставляет release_after_use=1.
+      - RISK_GLINER_PRELOAD=1
+      - RISK_GLINER_RELEASE_AFTER_USE=0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
