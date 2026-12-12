@@ -1,15 +1,43 @@
+# Зависимости и сборка
 frontend/node_modules/
 frontend/dist/
-backend/.pytest_cache/
 **/__pycache__/
 *.py[cod]
+.venv/
+**/.venv/
+venv/
+**/venv/
+
+# Кэши тестов, моделей и локальные рабочие файлы
+.pytest_cache/
+**/.pytest_cache/
+.hf-cache/
+.tmp/
+.tmp-ui/
+
+# IDE
+.idea/
+**/.idea/
+.vscode/
+**/.vscode/
+
+# Секреты и персональные данные
+.env
+.env.*
+backend/restricted_sources.json
+backend/eval-data/
+**/message*.json
+**/result.json
+
+# Архивы и логи
 *.log
 *.zip
 *.tar.gz
-.tmp-ui/
-backend/restricted_sources.json
-backend/eval-data/
-.env
-.env.*
-**/message*.json
-**/result.json
+
+# Материалы курсовой работы (сдаются отдельно, в репозитории не нужны)
+КР_*.docx
+Юшкевич_*.docx
+Юшкевич_*.pdf
+Презентация_*.pdf
+Презентация_*.pptx
+Текст_выступления_*.txt
