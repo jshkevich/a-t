@@ -151,7 +151,7 @@ describe('plain text report', () => {
       },
     });
 
-    expect(text).toContain('Сообщений с датами: 68');
+    expect(text).toContain('Сообщений с датами: 82');
     expect(text).toContain('Язык: ru');
     expect(text).toContain('ВЕРСИЯ ЯЗЫКОВОЙ МОДЕЛИ');
     expect(text).toContain('Краткая версия от модели.');
@@ -165,7 +165,7 @@ describe('plain text report', () => {
     expect(text).toContain('Типы ссылок: код (2), видео (1), мессенджер (1).');
     expect(text).toContain('Темы ссылок: backend-разработка (1), кэш (1), путешествия (1).');
     expect(text).toContain('— GitHub / example/demo-profile — код');
-    expect(text).toContain('Пиковые часы: 18:00, 09:00, 19:00.');
+    expect(text).toContain('Пиковые часы: 09:00, 18:00, 12:00.');
     expect(text).toContain('Уверенность тональности: 78%.');
   });
 

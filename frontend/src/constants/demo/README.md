@@ -4,12 +4,17 @@ This directory contains the deterministic demo workspace used by `/import`:
 
 - `export.json` — a synthetic Telegram Desktop `result.json` with five chats,
   account metadata, subscriptions, forwards, a service message, media-only
-  messages, and local attachments.
+  messages, and local attachments (9 realistic CC0 demo photos, DOCX and TXT).
 - `profile.json` — a source-linked synthetic profile for instant presentation.
   It covers demographics, birthday-based age, occupation, three locations,
   timezone, activity, sentiment, style, patterns, keywords, five interests,
-  profile history, identifiers, link resources, all seven risk-discovery
-  categories, and the additional participation cascade.
+  profile history, identifiers (3 phones, 3 emails, 2 addresses, 2 messengers),
+  link resources, all seven risk-discovery categories, and the additional
+  participation cascade.
+- `demoMediaData.js` — base64 JPEG data for the nine realistic CC0 demo photos
+  (`demo_sunset.jpg`, `demo_forest.jpg`, `demo_sea.jpg`, `demo_city.jpg`,
+  `demo_cat.jpg`, `demo_flowers.jpg`, `demo_coffee.jpg`, `demo_car_red.jpg`,
+  `demo_car_blue.jpg`). Credits and licenses are listed in `PHOTO_CREDITS.md`.
 - `profile.test.js` — verifies that every saved message source and discovery hit
   resolves to the exact raw export message.
 

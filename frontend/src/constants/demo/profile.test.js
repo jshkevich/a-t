@@ -86,9 +86,11 @@ describe('synthetic demo workspace', () => {
     expect(demoChatList.length).toBeGreaterThanOrEqual(5);
     expect(demoParticipants.length).toBeGreaterThanOrEqual(2);
     const files = createDemoMediaFiles();
-    expect(files.get('chats/chat_0/photos/demo_sunset.png')?.type).toBe('image/png');
     expect(files.get('chats/chat_0/files/demo_notes.docx')?.size).toBeGreaterThan(100);
     expect(files.get('chats/chat_0/files/demo_plan.txt')?.type).toBe('text/plain');
+    for (const name of ['demo_sunset.jpg', 'demo_forest.jpg', 'demo_sea.jpg', 'demo_city.jpg', 'demo_cat.jpg', 'demo_flowers.jpg', 'demo_coffee.jpg', 'demo_car_red.jpg', 'demo_car_blue.jpg']) {
+      expect(files.get(`chats/chat_0/photos/${name}`)?.type).toBe('image/jpeg');
+    }
   });
 
   it('builds a folder-shaped demo import with valid JSON and media paths', async () => {
@@ -96,7 +98,7 @@ describe('synthetic demo workspace', () => {
     expect(files[0].name).toBe('result.json');
     expect(files[0].webkitRelativePath).toBe('DemoExport/result.json');
     expect(JSON.parse(await files[0].text()).chats.list.length).toBeGreaterThanOrEqual(5);
-    expect(files.find((file) => file.name === 'demo_sunset.png')?.webkitRelativePath)
-      .toBe('DemoExport/chats/chat_0/photos/demo_sunset.png');
+    expect(files.find((file) => file.name === 'demo_sunset.jpg')?.webkitRelativePath)
+      .toBe('DemoExport/chats/chat_0/photos/demo_sunset.jpg');
   });
 });
