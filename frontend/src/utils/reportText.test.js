@@ -164,7 +164,7 @@ describe('plain text report', () => {
     expect(text).toContain('Ссылки: 4 в 4 ресурсах.');
     expect(text).toContain('Типы ссылок: код (2), видео (1), мессенджер (1).');
     expect(text).toContain('Темы ссылок: backend-разработка (1), кэш (1), путешествия (1).');
-    expect(text).toContain('— GitHub / example/demo-profile — код');
+    expect(text).toContain('— GitHub / akovalev/backend-notes — код');
     expect(text).toContain('Пиковые часы: 09:00, 18:00, 12:00.');
     expect(text).toContain('Уверенность тональности: 78%.');
   });
@@ -213,11 +213,11 @@ describe('plain text report', () => {
 
   it('lists the extracted contact values instead of only their counts', () => {
     const text = reportToText(mockProfileData);
-    expect(text).toContain('Телефоны:\n— +375 29 000-00-00');
-    expect(text).toContain('Email:\n— alex.demo@example.org');
-    expect(text).toContain('Соцсети:\n— https://github.com/example/demo-profile');
-    expect(text).toContain('Мессенджеры:\n— t.me/demo_alex');
-    expect(text).toContain('Ссылки:\n— https://habr.com/ru/articles/demo-cache/');
+    expect(text).toContain('Телефоны:\n— +375 29 614-27-53');
+    expect(text).toContain('Email:\n— a.kovalev@mail.by');
+    expect(text).toContain('Соцсети:\n— https://github.com/akovalev/backend-notes');
+    expect(text).toContain('Мессенджеры:\n— t.me/a_kovalev');
+    expect(text).toContain('Ссылки:\n— https://habr.com/ru/articles/824156/');
     expect(text).not.toContain('Найдено: телефоны: 1');
   });
 });

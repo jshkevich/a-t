@@ -219,7 +219,7 @@ describe('App smoke and automatic DOCX tests', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Импорт/ })[0]);
     fireEvent.click(screen.getByText(/Открыть синтетический демо-профиль/));
     await screen.findByRole('document', { name: 'Итоговый документ отчёта' }, { timeout: 3000 });
-    await waitFor(() => expect(screen.getAllByTitle('Александр Демо')).toHaveLength(2));
+    await waitFor(() => expect(screen.getAllByTitle('Александр Ковалёв')).toHaveLength(2));
     expect(localStorage.getItem('a-t:active-report')).not.toBe(firstId);
   });
 
@@ -243,11 +243,11 @@ describe('App smoke and automatic DOCX tests', () => {
       const path = String(url);
       if (path.endsWith('/models/status')) return Promise.resolve(jsonResponse({ compute: { mode: 'cpu', device: 'cpu' } }));
       if (path.endsWith('/telegram/chats')) return Promise.resolve(jsonResponse({
-        chats: [{ index: 0, id: 'chat-100', name: 'Александр Демо ↔ Мария', type: 'personal_chat', textMessageCount: 66 }],
+        chats: [{ index: 0, id: 'chat-100', name: 'Александр Ковалёв', type: 'personal_chat', textMessageCount: 73 }],
         subscriptions: [],
       }));
       if (path.endsWith('/telegram/participants')) return Promise.resolve(jsonResponse({
-        participants: [{ id: 'u100', name: 'Александр Демо', messageCount: 66 }],
+        participants: [{ id: 'u100', name: 'Александр Ковалёв', messageCount: 73 }],
       }));
       if (path.endsWith('/telegram/media-capabilities')) return Promise.resolve(jsonResponse({ enabled: false }));
       if (path.endsWith('/telegram/link-preview')) return Promise.resolve(jsonResponse({ status: 'unsupported' }));
@@ -257,7 +257,7 @@ describe('App smoke and automatic DOCX tests', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Загрузить демо-экспорт/ }));
     expect(await screen.findByRole('textbox', { name: 'Поиск по экспорту' })).toBeInTheDocument();
-    expect((await screen.findAllByText('Александр Демо'))[0]).toBeInTheDocument();
+    expect((await screen.findAllByText('Александр Ковалёв'))[0]).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/telegram/chats'))).toBe(true);
   });
 

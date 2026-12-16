@@ -86,9 +86,9 @@ describe('synthetic demo workspace', () => {
     expect(demoChatList.length).toBeGreaterThanOrEqual(5);
     expect(demoParticipants.length).toBeGreaterThanOrEqual(2);
     const files = createDemoMediaFiles();
-    expect(files.get('chats/chat_0/files/demo_notes.docx')?.size).toBeGreaterThan(100);
-    expect(files.get('chats/chat_0/files/demo_plan.txt')?.type).toBe('text/plain');
-    for (const name of ['demo_sunset.jpg', 'demo_forest.jpg', 'demo_sea.jpg', 'demo_city.jpg', 'demo_cat.jpg', 'demo_flowers.jpg', 'demo_coffee.jpg', 'demo_car_red.jpg', 'demo_car_blue.jpg']) {
+    expect(files.get('chats/chat_0/files/backend_notes.docx')?.size).toBeGreaterThan(100);
+    expect(files.get('chats/chat_0/files/weekend_plan.txt')?.type).toBe('text/plain');
+    for (const name of ['IMG_20261107_0915.jpg', 'IMG_20261107_1910.jpg', 'IMG_20261108_1230.jpg', 'IMG_20261109_1230.jpg', 'IMG_20261110_1240.jpg', 'IMG_20261113_1500.jpg', 'IMG_20261114_1025.jpg', 'IMG_20261116_1710.jpg', 'IMG_20261122_1530.jpg']) {
       expect(files.get(`chats/chat_0/photos/${name}`)?.type).toBe('image/jpeg');
     }
   });
@@ -96,9 +96,9 @@ describe('synthetic demo workspace', () => {
   it('builds a folder-shaped demo import with valid JSON and media paths', async () => {
     const files = createDemoImportFiles();
     expect(files[0].name).toBe('result.json');
-    expect(files[0].webkitRelativePath).toBe('DemoExport/result.json');
+    expect(files[0].webkitRelativePath).toBe('TelegramExport/result.json');
     expect(JSON.parse(await files[0].text()).chats.list.length).toBeGreaterThanOrEqual(5);
-    expect(files.find((file) => file.name === 'demo_sunset.jpg')?.webkitRelativePath)
-      .toBe('DemoExport/chats/chat_0/photos/demo_sunset.jpg');
+    expect(files.find((file) => file.name === 'IMG_20261107_1910.jpg')?.webkitRelativePath)
+      .toBe('TelegramExport/chats/chat_0/photos/IMG_20261107_1910.jpg');
   });
 });
