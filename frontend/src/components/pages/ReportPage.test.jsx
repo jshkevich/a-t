@@ -32,21 +32,20 @@ describe('report source navigation', () => {
   });
 
   it('links discovery categories and the confirmed summary to their exact source sets', () => {
-    render(<ReportPage data={mockProfileData} />);
-    const fraud = mockProfileData.reportSources['risk.discovery.category.fraud'];
+    const onSourceClick = vi.fn();
+    render(<ReportPage data={mockProfileData} onSourceClick={onSourceClick} />);
+    const fraud = mockProfileData.reportSources['risk.discovery.category.financial_scheme'];
     const confirmed = mockProfileData.reportSources['risk.confirmed'];
     const discovery = mockProfileData.reportSources['risk.discovery'];
 
-    const fraudLink = screen.getByText('— Мошенничество: 3').closest('p').querySelector('a');
+    const fraudLink = screen.getByText('— Финансовые схемы: 1').closest('p').querySelector('a');
     fireEvent.click(fraudLink);
-    let dialog = screen.getByRole('dialog', { name: 'Откуда взят вывод' });
-    for (const source of fraud) expect(within(dialog).getByText(source.label)).toBeInTheDocument();
-    expect(within(dialog).queryByText('Сообщение №1060')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Закрыть источники' }));
+    expect(onSourceClick).toHaveBeenCalledWith(fraud[0]);
+    expect(within(document.body).queryByText('Сообщение №1060')).not.toBeInTheDocument();
 
     const discoveryLink = screen.getByText(/Найдено сообщений-кандидатов/).closest('p').querySelector('a');
     fireEvent.click(discoveryLink);
-    dialog = screen.getByRole('dialog', { name: 'Откуда взят вывод' });
+    const dialog = screen.getByRole('dialog', { name: 'Откуда взят вывод' });
     for (const source of discovery.filter((item) => item.kind === 'message')) {
       expect(within(dialog).getByText(source.label)).toBeInTheDocument();
     }
@@ -54,9 +53,9 @@ describe('report source navigation', () => {
 
     const confirmedLink = screen.getByText(/Дополнительный каскад подтвердил категорий/).closest('p').querySelector('a');
     fireEvent.click(confirmedLink);
-    dialog = screen.getByRole('dialog', { name: 'Откуда взят вывод' });
+    const confirmedDialog = screen.getByRole('dialog', { name: 'Откуда взят вывод' });
     for (const source of confirmed.filter((item) => item.kind === 'message')) {
-      expect(within(dialog).getByText(source.label)).toBeInTheDocument();
+      expect(within(confirmedDialog).getByText(source.label)).toBeInTheDocument();
     }
   });
 

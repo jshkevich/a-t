@@ -1,4 +1,4 @@
-import { extractText, iterChatsLocal } from './chat.js';
+import { authorIdOf, extractText, iterChatsLocal, messageAuthorName } from './chat.js';
 
 const MEDIA_KIND = {
   photo: 'photo',
@@ -40,11 +40,13 @@ export function dateParts(value) {
 function peopleOf(messages, chatIndex, chatName) {
   const people = new Map();
   messages.forEach((message) => {
-    if (!message?.from || message.from_id === undefined || message.from_id === null) return;
-    const id = String(message.from_id);
-    const current = people.get(id) || { id, name: String(message.from), messageCount: 0, chatIndex, chatName };
+    if (message?.type !== 'message') return;
+    const id = authorIdOf(message);
+    if (!id) return;
+    const name = messageAuthorName(message) || id;
+    const current = people.get(id) || { id, name, messageCount: 0, chatIndex, chatName };
     if (messageText(message)) current.messageCount += 1;
-    current.name = String(message.from);
+    current.name = name;
     people.set(id, current);
   });
   return Array.from(people.values()).sort((a, b) => b.messageCount - a.messageCount || a.name.localeCompare(b.name, 'ru'));
@@ -60,7 +62,7 @@ export function buildWorkspaceBoard(rawChat, chats, participants, activeChatInde
     return {
       ...chat,
       index: chatIndex,
-      latest: texts.slice(-2).map((message) => ({ author: message.from || '', text: messageText(message) })),
+      latest: texts.slice(-2).map((message) => ({ author: messageAuthorName(message), text: messageText(message) })),
       mediaCount: messages.filter((message) => mediaOf(message)).length,
       searchText: `${chat.name || ''} ${chat.type || ''} ${texts.slice(-5).map((message) => messageText(message)).join(' ')}`,
     };
@@ -100,9 +102,10 @@ export function buildWorkspaceBoard(rawChat, chats, participants, activeChatInde
       const day = byDay.get(id);
       day.messages.push({ ...message, messageIndex });
       const text = messageText(message);
-      if (text && day.previews.length < 3) day.previews.push({ author: message.from || '', text });
-      if (message.from && !day.authors.includes(message.from)) day.authors.push(message.from);
-      if (text) day.searchText += ` ${message.from || ''} ${text}`;
+      if (text && day.previews.length < 3) day.previews.push({ author: messageAuthorName(message), text });
+      const author = messageAuthorName(message);
+      if (author && !day.authors.includes(author)) day.authors.push(author);
+      if (text) day.searchText += ` ${author} ${text}`;
 
       const attachment = mediaOf(message);
       if (attachment) {
@@ -114,10 +117,10 @@ export function buildWorkspaceBoard(rawChat, chats, participants, activeChatInde
           messageIndex,
           messageId: message.id ?? null,
           caption: text,
-          author: String(message.from || ''),
+          author: messageAuthorName(message),
           date: String(message.date || ''),
           fileName: attachment.path.split('/').pop(),
-          searchText: `${chat.name} ${attachment.path} ${text} ${message.from || ''} ${date.searchDate}`,
+          searchText: `${chat.name} ${attachment.path} ${text} ${messageAuthorName(message)} ${date.searchDate}`,
         };
         day.media.push(item);
         media.push(item);

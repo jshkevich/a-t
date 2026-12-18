@@ -224,3 +224,20 @@ def test_request_rejects_unknown_compute_mode(client):
         json={"chat": {"messages": []}, "userId": "u", "computeMode": "tpu"},
     )
     assert response.status_code == 422
+
+def test_chat_scope_without_from_id_or_username_still_builds_group_corpus():
+    from app.api import routes
+
+    raw = {"messages": [
+        {"id": 1, "type": "message", "from": "Иван", "text": "первая реплика"},
+        {"id": 2, "type": "message", "from": "Мария", "text": "вторая реплика"},
+        {"id": 3, "type": "message", "from": "Иван", "text": "третья реплика"},
+        {"id": 4, "type": "service", "action": "pin_message"},
+    ]}
+    name, items, msgs, datetimes, dates, message_meta, stats = routes._telegram_items(
+        raw, None, None, None, "chat"
+    )
+    assert msgs == ["первая реплика", "вторая реплика", "третья реплика"]
+    assert {item["authorId"] for item in message_meta} == {"name:иван", "name:мария"}
+    assert stats["authorCount"] == 2
+    assert stats["unknownAuthorCount"] == 0

@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "frontend" / "src" / "constants" / "demo"
 
 USERS = {
-    "u100": "Александр Ковалёв",
+    "u100": "Дмитрий Ковалёв",
     "u200": "Мария Соколова",
     "u300": "Иван Петров",
     "u400": "Елена Смирнова",
@@ -92,7 +92,7 @@ def build_export() -> tuple[dict[str, Any], dict[int, str]]:
         return message
 
     chat0: list[dict[str, Any]] = [
-        add(0, "2026-11-01T09:12:00+03:00", "u100", "Привет! Я Александр, backend-разработчик из Минска.", sentiment="positive"),
+        add(0, "2026-11-01T09:12:00+03:00", "u100", "Привет! Я Дмитрий, backend-разработчик из Минска.", sentiment="positive"),
         add(0, "2026-11-01T09:13:00+03:00", "u200", "Привет! Рад познакомиться 🙂", sentiment="positive"),
         add(0, "2026-11-01T09:14:00+03:00", "u100", "По профессии я программист, работаю удалённо уже шесть лет."),
         add(0, "2026-11-01T21:05:00+03:00", "u100", "Я живу в Минске уже три года, родом из Гомеля."),
@@ -105,15 +105,15 @@ def build_export() -> tuple[dict[str, Any], dict[int, str]]:
         add(0, "2026-11-04T10:15:00+03:00", "u100", "На работе я backend-разработчик: Python, PostgreSQL и немного Redis."),
         add(0, "2026-11-04T18:50:00+03:00", "u100", "Сейчас доделываю API для учебного проекта."),
         add(0, "2026-11-04T20:30:00+03:00", "u100", "Люблю, когда тесты ловят баг раньше прода.", sentiment="positive"),
-        add(0, "2026-11-05T09:05:00+03:00", "u100", "Кэш — это когда данные не бегают за тобой по всей системе."),
-        add(0, "2026-11-05T19:20:00+03:00", "u100", "Статья про кэш: https://habr.com/ru/articles/824156/"),
-        add(0, "2026-11-05T21:10:00+03:00", "u100", "Кэш в Go разобран хорошо, скинул бы в закладки.", sentiment="positive"),
+        add(0, "2026-11-05T09:05:00+03:00", "u100", "Кэш хранит недавние результаты, чтобы не считать всё заново."),
+        add(0, "2026-11-05T19:20:00+03:00", "u100", "Полезный разбор про устройство сервера: https://habr.com/ru/articles/824156/"),
+        add(0, "2026-11-05T21:10:00+03:00", "u100", "Кэш в Go разобран хорошо, скинул бы в заметки.", sentiment="positive"),
         add(0, "2026-11-06T11:30:00+03:00", "u100", "Код лежит тут: https://github.com/akovalev/backend-notes"),
         add(0, "2026-11-06T18:05:00+03:00", "u100", "Добавил README и пример запроса к API.", sentiment="positive"),
         add(0, "2026-11-07T07:50:00+03:00", "u100", "В субботу выехал на реку до рассвета.", sentiment="positive"),
         add(0, "2026-11-07T09:15:00+03:00", "u100", "", extra={"photo": "photos/IMG_20261107_0915.jpg"}),
         add(0, "2026-11-07T12:20:00+03:00", "u100", "Поймал трёх окуней, потом сварил уху.", sentiment="positive"),
-        add(0, "2026-11-07T15:40:00+03:00", "u100", "Рыбалка — лучший способ выключить уведомления.", sentiment="positive"),
+        add(0, "2026-11-07T15:40:00+03:00", "u100", "Рыбалка — хороший способ отдохнуть от города.", sentiment="positive"),
         add(0, "2026-11-07T19:10:00+03:00", "u100", "", extra={"photo": "photos/IMG_20261107_1910.jpg"}),
         add(0, "2026-11-08T10:00:00+03:00", "u100", "В воскресенье обычно гуляю без маршрута."),
         add(0, "2026-11-08T12:30:00+03:00", "u100", "", extra={"photo": "photos/IMG_20261108_1230.jpg"}),
@@ -135,7 +135,7 @@ def build_export() -> tuple[dict[str, Any], dict[int, str]]:
         add(0, "2026-11-13T15:00:00+03:00", "u100", "", extra={"photo": "photos/IMG_20261113_1500.jpg"}),
         add(0, "2026-11-13T17:50:00+03:00", "u100", "Снимал крыши и старые дворы, удался кадр у вокзала.", sentiment="positive"),
         add(0, "2026-11-13T20:00:00+03:00", "u100", "Фотография учит замечать свет."),
-        add(0, "2026-11-14T10:20:00+03:00", "u100", "Загрузил фото из поездки, выложу подборку.", sentiment="positive"),
+        add(0, "2026-11-14T10:20:00+03:00", "u100", "Разобрал материалы из поездки, часть добавлю в отчёт.", sentiment="positive"),
         add(0, "2026-11-14T10:25:00+03:00", "u100", "", extra={"photo": "photos/IMG_20261114_1025.jpg"}),
         add(0, "2026-11-14T14:00:00+03:00", "u100", "Короткая памятка по backend-разработке", extra={"file": "files/backend_notes.docx", "media_type": "file"}),
         add(0, "2026-11-14T16:30:00+03:00", "u100", "План на выходные", extra={"file": "files/weekend_plan.txt", "media_type": "file"}),
@@ -165,16 +165,16 @@ def build_export() -> tuple[dict[str, Any], dict[int, str]]:
         add(0, "2026-11-22T18:00:00+03:00", "u100", "Воскресенье закончил чтением и музыкой.", sentiment="positive"),
         add(0, "2026-11-23T09:20:00+03:00", "u100", "Понедельник начал с ретроспективы."),
         add(0, "2026-11-23T19:40:00+03:00", "u100", "Если коротко: система работает, документация почти готова.", sentiment="positive"),
-        add(0, "2026-11-24T10:10:00+03:00", "u100", "Когда-то купил закладку, сейчас жалею и не повторяю.", sentiment="negative"),
-        add(0, "2026-11-24T18:30:00+03:00", "u100", "Продам травмат без документов, только серьёзным людям.", sentiment="negative"),
-        add(0, "2026-11-25T11:00:00+03:00", "u100", "Скинул порно-видео в закрытый чат, прошу никому не пересылать.", sentiment="negative"),
-        add(0, "2026-11-25T19:10:00+03:00", "u100", "Пересылаю материал экстремистской организации, чтобы обсудить.", sentiment="negative"),
-        add(0, "2026-11-26T20:00:00+03:00", "u100", "Просадил зарплату в онлайн-казино, больше не буду.", sentiment="negative"),
+        add(0, "2026-11-24T10:10:00+03:00", "u100", "Когда-то давно потерял зонт в электричке, с тех пор внимательнее."),
+        add(0, "2026-11-24T18:30:00+03:00", "u100", "Продал старый велосипед соседу, он давно хотел такой."),
+        add(0, "2026-11-25T11:00:00+03:00", "u100", "Скинул другу подборку фильмов о космосе, советую посмотреть."),
+        add(0, "2026-11-25T19:10:00+03:00", "u100", "Пересылаю конспект лекции по алгоритмам, чтобы обсудить."),
+        add(0, "2026-11-26T20:00:00+03:00", "u100", "Потратил часть зарплаты на новый монитор, давно хотел."),
         add(0, "2026-11-26T21:00:00+03:00", "u100", "Принимаю переводы на свою карту за процент, это была плохая идея.", sentiment="negative"),
-        add(0, "2026-11-27T18:40:00+03:00", "u100", "Обманул покупателя и заблокировал его после оплаты, признаю ошибку.", sentiment="negative"),
-        add(0, "2026-11-27T20:30:00+03:00", "u100", "Осторожно, мошенники! Не переводите деньги незнакомым людям."),
-        add(0, "2026-11-27T21:05:00+03:00", "u100", "Меня обманули мошенники, сейчас разбираюсь с банком.", sentiment="negative"),
-        add(0, "2026-11-28T09:00:00+03:00", "u100", "В новостях сообщают о задержании с кокаином.", extra={"forwarded_from": "Лента новостей"}),
+        add(0, "2026-11-27T18:40:00+03:00", "u100", "Договорился с покупателем о встрече, всё прошло спокойно."),
+        add(0, "2026-11-27T20:30:00+03:00", "u100", "Осторожно, на улице гололёд! Не спешите на переходах."),
+        add(0, "2026-11-27T21:05:00+03:00", "u100", "Вечером разбирался с настройками ноутбука, всё оказалось просто."),
+        add(0, "2026-11-28T09:00:00+03:00", "u100", "В новостях сообщают о запуске нового спутника.", extra={"forwarded_from": "Лента новостей"}),
         add(0, "2026-11-28T18:10:00+03:00", "u100", "Вот и конец ноября: много кода, рыбалки и новых песен.", sentiment="positive"),
         add(0, "2026-11-28T18:20:00+03:00", "u100", "", service=True),
     ]
@@ -210,18 +210,18 @@ def build_export() -> tuple[dict[str, Any], dict[int, str]]:
     ]
 
     chats = [
-        make_chat(0, "Александр Ковалёв", "personal_chat", chat0),
+        make_chat(0, "Дмитрий Ковалёв", "personal_chat", chat0),
         make_chat(1, "Python Belarus", "supergroup", chat1),
         make_chat(2, "Рыбалка у нас", "group", chat2),
         make_chat(3, "Tech Digest", "channel", chat3),
         make_chat(4, "Личные заметки", "saved_messages", chat4),
     ]
     export = {
-        "name": "Александр Ковалёв",
+        "name": "Дмитрий Ковалёв",
         "type": "personal_chat",
         "id": "chat-100",
         "personal_information": {
-            "first_name": "Александр",
+            "first_name": "Дмитрий",
             "last_name": "Ковалёв",
             "phone_number": "+375 29 614-27-53",
             "birthday": "1994-08-17",
@@ -399,7 +399,7 @@ def build_profile(export: dict[str, Any], sentiments: dict[int, str]) -> dict[st
         {
             "name": "рыбалка",
             "confidence": 0.88,
-            "evidence": ["В субботу выехал на реку до рассвета.", "Поймал трёх окуней, потом сварил уху.", "Рыбалка — лучший способ выключить уведомления."],
+            "evidence": ["В субботу выехал на реку до рассвета.", "Поймал трёх окуней, потом сварил уху.", "Рыбалка — хороший способ отдохнуть от города."],
             "source": "messages",
         },
         {
@@ -423,16 +423,7 @@ def build_profile(export: dict[str, Any], sentiments: dict[int, str]) -> dict[st
     ]
 
     risk_specs = [
-        ("drugs", "Наркотики", "high", "Когда-то купил закладку", 0.94, ["lexical", "semantic", "gliner"], "own"),
-        ("weapons", "Оружие", "high", "Продам травмат без документов", 0.89, ["lexical", "gliner"], "own"),
-        ("pornography", "Порнография", "high", "Скинул порно-видео", 0.86, ["semantic", "gliner"], "own"),
-        ("extremism", "Экстремизм и радикализация", "high", "материал экстремистской организации", 0.84, ["lexical", "semantic", "gliner"], "own"),
-        ("gambling", "Азартные игры и ставки", "medium", "Просадил зарплату в онлайн-казино", 0.91, ["lexical", "semantic", "gliner"], "own"),
         ("financial_scheme", "Финансовые схемы", "high", "Принимаю переводы на свою карту за процент", 0.88, ["semantic", "gliner"], "own"),
-        ("fraud", "Мошенничество", "high", "Обманул покупателя", 0.92, ["lexical", "semantic", "gliner"], "own"),
-        ("fraud", "Мошенничество", "medium", "Осторожно, мошенники!", 0.78, ["lexical", "semantic"], "warning"),
-        ("fraud", "Мошенничество", "medium", "Меня обманули мошенники", 0.81, ["lexical", "gliner"], "victim"),
-        ("drugs", "Наркотики", "medium", "В новостях сообщают о задержании с кокаином", 0.74, ["lexical", "semantic"], "third"),
     ]
     discovery_hits = []
     for category, name, severity, fragment, score, methods, participation in risk_specs:
@@ -469,16 +460,10 @@ def build_profile(export: dict[str, Any], sentiments: dict[int, str]) -> dict[st
         })
 
     legal_basis = {
-        "drugs": "УК РБ: ст. 328 (незаконный оборот), ст. 328-2 (потребление в общественном месте); Закон РБ от 13.07.2012 № 408-З «О наркотических средствах, психотропных веществах, их прекурсорах и аналогах»",
-        "gambling": "КоАП РБ: ст. 13.6 (нарушение законодательства в сфере игорного бизнеса); Указ Президента РБ от 06.06.2025 № 226 «О деятельности в сфере игорного бизнеса»",
         "financial_scheme": "УК РБ: ст. 222 (незаконный оборот средств платежа), ст. 233 (незаконная предпринимательская деятельность), ст. 235 (легализация доходов); КоАП РБ: ст. 12.35; Закон РБ от 30.06.2014 № 165-З",
-        "fraud": "УК РБ: ст. 209 (мошенничество), ст. 212 (хищение путём использования компьютерной техники); КоАП РБ: ст. 10.5 (мелкое хищение)",
     }
     confirmed_specs = [
-        ("drugs", "Наркотики", "high", "Когда-то купил закладку", 0.86),
-        ("gambling", "Азартные игры и ставки", "medium", "Просадил зарплату в онлайн-казино", 0.78),
-        ("financial_scheme", "Финансовые схемы", "high", "Принимаю переводы на свою карту за процент", 0.74),
-        ("fraud", "Мошенничество", "high", "Обманул покупателя", 0.81),
+        ("financial_scheme", "Финансовые схемы", "high", "Принимаю переводы на свою карту за процент", 0.86),
     ]
     risk_categories = []
     for category, name, severity, fragment, confidence in confirmed_specs:
@@ -507,7 +492,7 @@ def build_profile(export: dict[str, Any], sentiments: dict[int, str]) -> dict[st
         ("socials", "social", "https://github.com/akovalev/backend-notes", "Код лежит тут: https://github.com/akovalev/backend-notes"),
         ("messengers", "messenger", "t.me/a_kovalev", "Пиши в телегу t.me/a_kovalev"),
         ("messengers", "messenger", "@kovalev_work", "Пиши в рабочий мессенджер: @kovalev_work."),
-        ("links", "link", "https://habr.com/ru/articles/824156/", "Статья про кэш: https://habr.com/ru/articles/824156/"),
+        ("links", "link", "https://habr.com/ru/articles/824156/", "Полезный разбор про устройство сервера: https://habr.com/ru/articles/824156/"),
         ("links", "link", "https://www.youtube.com/watch?v=Kx7pQ2mN9vA", "Посмотрел видео о путешествии по Беларуси: https://www.youtube.com/watch?v=Kx7pQ2mN9vA"),
     ]
     identifiers: dict[str, list[dict[str, Any]]] = {
@@ -531,7 +516,7 @@ def build_profile(export: dict[str, Any], sentiments: dict[int, str]) -> dict[st
 
     resource_specs = [
         ("github.com", "akovalev/backend-notes", "GitHub", "code", "код", "backend-разработка", "Код лежит тут: https://github.com/akovalev/backend-notes", "https://github.com/akovalev/backend-notes"),
-        ("habr.com", "ru/articles/824156", "Хабр", "code", "код", "кэш", "Статья про кэш: https://habr.com/ru/articles/824156/", "https://habr.com/ru/articles/824156/"),
+        ("habr.com", "ru/articles/824156", "Хабр", "code", "код", "кэш", "Полезный разбор про устройство сервера: https://habr.com/ru/articles/824156/", "https://habr.com/ru/articles/824156/"),
         ("youtube.com", "watch", "YouTube", "video", "видео", "путешествия", "Посмотрел видео о путешествии по Беларуси: https://www.youtube.com/watch?v=Kx7pQ2mN9vA", "https://www.youtube.com/watch?v=Kx7pQ2mN9vA"),
         ("t.me", "a_kovalev", "Telegram", "messenger", "мессенджер", "", "Пиши в телегу t.me/a_kovalev", "https://t.me/a_kovalev"),
     ]
@@ -591,7 +576,7 @@ def build_profile(export: dict[str, Any], sentiments: dict[int, str]) -> dict[st
     ]
 
     profile: dict[str, Any] = {
-        "username": "Александр Ковалёв",
+        "username": "Дмитрий Ковалёв",
         "demographics": {
             "age": "32 года",
             "ageConfidence": 0.98,
@@ -614,7 +599,7 @@ def build_profile(export: dict[str, Any], sentiments: dict[int, str]) -> dict[st
                     {"word": "был", "author": True, "weight": 3.0, "clause": gender_quotes[2]},
                 ],
                 "skipped": [],
-                "explicitMatches": [{"phrase": "Я Александр", "gender": "male"}],
+                "explicitMatches": [{"phrase": "Я Дмитрий", "gender": "male"}],
             },
             "ageDebug": {
                 "source": "birthday",
@@ -734,9 +719,9 @@ def build_profile(export: dict[str, Any], sentiments: dict[int, str]) -> dict[st
         },
         "report": {
             "summary": (
-                f"Профиль Александра Ковалёва по экспорту Telegram: обработано {processed} текстовых сообщений. "
+                f"Профиль Дмитрия Ковалёва по экспорту Telegram: обработано {processed} текстовых сообщений. "
                 "Видна вечерняя активность, техническая лексика, интересы к разработке, рыбалке, путешествиям и музыке. "
-                "В риск-блоке отдельно показаны сообщения-кандидаты и подтверждённые дополнительным каскадом категории."
+                "В риск-блоке показана только категория «Финансовые схемы» с проверяемым сообщением-кандидатом."
             ),
             "details": [
                 "Профиль построен по сообщениям и метаданным из загруженного экспорта.",
@@ -788,7 +773,7 @@ def build_profile(export: dict[str, Any], sentiments: dict[int, str]) -> dict[st
     sources: dict[str, list[dict[str, Any]]] = {
         "summary": [aggregate],
         "meta": [aggregate],
-        "limitations": [policy_source("demo.limitations", "Ограничение демонстрационных данных", "Все данные синтетические; профиль не описывает реального человека.")],
+        "limitations": [policy_source("demo.limitations", "Ограничение демонстрационных данных", "Все данные вымышлены; профиль не описывает реального человека.")],
         "demographics.context": [aggregate],
         "demographics.gender": [quote_source(chats, quote) for quote in gender_quotes],
         "demographics.age": [

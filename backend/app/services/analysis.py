@@ -558,7 +558,7 @@ def analyze_profile(
     started = perf_counter()
     logger.info("Analyze profile started: username='%s', messages=%s", username, len(messages))
     if not messages:
-        raise HTTPException(status_code=400, detail="Список сообщений пуст")
+        raise HTTPException(status_code=400, detail="Список сообщений пуст: нет текста для анализа.")
 
     scope = "chat" if scope == "chat" else "user"
     risk_flags = _forwarded_flags(messages, message_meta)
@@ -649,7 +649,13 @@ def analyze_profile(
         all_lemmas = [word for msg in processed_messages for word in msg]
 
         if not all_lemmas:
-            raise HTTPException(status_code=400, detail="В сообщениях нет значимых слов для анализа")
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "Ошибка анализа текста: в сообщениях нет значимых слов "
+                    "(пунктуация, эмодзи и стоп-слова не учитываются)."
+                ),
+            )
 
         # 1. Тональность: распределение pos/neu/neg по сообщениям + динамика
         # и грубость. Эмоции как категории в профиль не выносятся, но их

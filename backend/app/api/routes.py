@@ -343,13 +343,28 @@ def _telegram_items(
     if chat_scope:
         chats = get_chat_list(chat_dict)
         if chat_index is None and len(chats) != 1:
-            raise HTTPException(status_code=400, detail="Для профиля чата выберите chatIndex")
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "Ошибка выбора чата: в файле несколько чатов "
+                    f"({len(chats)}). Укажите chatIndex от 0 до {max(0, len(chats) - 1)}."
+                ),
+            )
         try:
             index = int(chat_index) if chat_index is not None else 0
         except (TypeError, ValueError):
-            raise HTTPException(status_code=400, detail="Некорректный chatIndex") from None
+            raise HTTPException(
+                status_code=400,
+                detail=f"Ошибка выбора чата: chatIndex должен быть целым числом, получено {chat_index!r}.",
+            ) from None
         if index < 0 or index >= len(chats):
-            raise HTTPException(status_code=400, detail="Некорректный chatIndex")
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    f"Ошибка выбора чата: chatIndex={index} вне диапазона "
+                    f"(доступно чатов: {len(chats)}, допустимо 0…{max(0, len(chats) - 1)})."
+                ),
+            )
         active = _active_chat(chat_dict, index)
         items = get_chat_message_items(active, text_only=True, exclude_forwarded=True)
         activity_items = get_chat_message_items(active)
@@ -362,7 +377,16 @@ def _telegram_items(
 
     msgs = [item["text"] for item in items]
     if not msgs:
-        detail = "В этом чате нет текстовых сообщений для анализа" if chat_scope else "У пользователя нет текстовых сообщений"
+        if chat_scope:
+            detail = (
+                f"Ошибка анализа чата «{name}»: нет текстовых сообщений для анализа — "
+                "служебные сообщения и вложения без подписей не учитываются."
+            )
+        else:
+            detail = (
+                f"Ошибка анализа участника «{username or name}»: "
+                "нет текстовых сообщений для анализа."
+            )
         raise HTTPException(status_code=400, detail=detail)
     # dates параллельны msgs (включая "" без даты) — для разметки чанков Laya.
     dates = [item["date"].isoformat() if item["date"] is not None else "" for item in items]

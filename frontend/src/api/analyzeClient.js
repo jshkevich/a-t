@@ -1,3 +1,5 @@
+import { formatHttpError, formatNetworkError, isNetworkFailure } from '../utils/errorText.js';
+
 // Тот же origin, что и у страницы: nginx контейнера фронта проксирует API
 // на backend (frontend/nginx.conf). Прежний дефолт 'http://localhost:8000'
 // вшивался в бандл и на любом хосте, кроме localhost посетителя, ломал API.
@@ -6,66 +8,56 @@ const API_URL = import.meta.env.VITE_API_URL ?? '';
 const LINK_PREVIEW_CACHE = new Map();
 const LINK_PREVIEW_CACHE_LIMIT = 100;
 
+async function apiFetch(path, options, fallbackDetail) {
+  try {
+    return await fetch(`${API_URL}${path}`, options);
+  } catch (error) {
+    if (error?.name === 'AbortError') throw error;
+    if (isNetworkFailure(error)) throw new Error(formatNetworkError(API_URL, fallbackDetail));
+    throw error;
+  }
+}
+
 export async function analyzeProfile(username, messages) {
-  const response = await fetch(`${API_URL}/analyze`, {
+  const fallbackDetail = 'Не удалось выполнить анализ профиля';
+  const response = await apiFetch('/analyze', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, messages }),
-  });
+  }, fallbackDetail);
 
   if (!response.ok) {
-    let detail = 'Ошибка ответа от сервера';
-    try {
-      const body = await response.json();
-      if (body?.detail) {
-        detail = String(body.detail);
-      }
-    } catch {
-      // keep fallback detail
-    }
-    throw new Error(detail);
+    throw await readError(response, fallbackDetail);
   }
 
   return response.json();
 }
 
 export async function semanticSearch(messages, query, topK = 5, minScore = 0.15) {
-  const response = await fetch(`${API_URL}/semantic-search`, {
+  const fallbackDetail = 'Не удалось выполнить семантический поиск';
+  const response = await apiFetch('/semantic-search', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ messages, query, topK, minScore }),
-  });
+  }, fallbackDetail);
 
   if (!response.ok) {
-    let detail = 'Ошибка ответа от сервера';
-    try {
-      const body = await response.json();
-      if (body?.detail) detail = String(body.detail);
-    } catch {
-      // keep fallback detail
-    }
-    throw new Error(detail);
+    throw await readError(response, fallbackDetail);
   }
 
   return response.json();
 }
 
 export async function telegramAnalyze(chat, userId, username, chatIndex = null, useCache = true, computeMode = 'auto', scope = 'user') {
-  const response = await fetch(`${API_URL}/telegram/analyze`, {
+  const fallbackDetail = 'Не удалось запустить анализ';
+  const response = await apiFetch('/telegram/analyze', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ chat, userId, username, chatIndex, useCache, computeMode, scope }),
-  });
+  }, fallbackDetail);
 
   if (!response.ok) {
-    let detail = 'Ошибка ответа от сервера';
-    try {
-      const body = await response.json();
-      if (body?.detail) detail = String(body.detail);
-    } catch {
-      // keep fallback detail
-    }
-    throw new Error(detail);
+    throw await readError(response, fallbackDetail);
   }
 
   return response.json();
@@ -95,14 +87,15 @@ function sleep(ms, signal) {
 }
 
 async function readError(response, fallbackDetail) {
-  let detail = fallbackDetail;
+  let detail = '';
   try {
     const body = await response.json();
-    if (body?.detail) detail = String(body.detail);
+    detail = body?.detail ?? body?.error ?? body?.message ?? '';
   } catch {
-    // keep fallback detail
+    // Прокси (502/503/504) или nginx могут вернуть HTML/пустой ответ — статус
+    // всё равно даёт точную причину «бэкенд недоступен».
   }
-  const error = new Error(detail);
+  const error = new Error(formatHttpError(response.status, detail, fallbackDetail));
   error.status = response.status;
   return error;
 }
@@ -123,19 +116,19 @@ export async function telegramAnalyzeWithProgress(
   useCache = true,
   { onProgress = null, signal = null, computeMode = 'auto', scope = 'user' } = {},
 ) {
-  const startResponse = await fetch(`${API_URL}/telegram/analyze-job`, {
+  const startResponse = await apiFetch('/telegram/analyze-job', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ chat, userId, username, chatIndex, useCache, computeMode, scope }),
     signal,
-  });
+  }, 'Не удалось запустить расчёт профиля');
   if (!startResponse.ok) {
-    throw await readError(startResponse, 'Не удалось запустить анализ');
+    throw await readError(startResponse, 'Не удалось запустить расчёт профиля');
   }
   const started = await startResponse.json();
   const jobId = started?.jobId;
   if (!jobId) {
-    throw new Error('Сервер не вернул идентификатор задачи');
+    throw new Error('Ошибка запуска расчёта: сервер не вернул идентификатор задачи');
   }
   onProgress?.({ status: 'starting', stageLabel: 'Запускаем расчёт...', progress: 0, elapsedMs: 0 });
 
@@ -143,7 +136,11 @@ export async function telegramAnalyzeWithProgress(
   // экран загрузки до первого опроса.
   for (;;) {
     await sleep(JOB_POLL_INTERVAL_MS, signal);
-    const response = await fetch(`${API_URL}/telegram/analyze-job/${jobId}`, { signal });
+    const response = await apiFetch(
+      `/telegram/analyze-job/${jobId}`,
+      { signal },
+      'Не удалось получить состояние анализа',
+    );
     if (!response.ok) {
       throw await readError(response, 'Не удалось получить состояние анализа');
     }
@@ -163,7 +160,7 @@ export async function telegramAnalyzeWithProgress(
       };
     }
     if (job.status === 'error') {
-      throw new Error(job.error || 'Не удалось посчитать профиль');
+      throw new Error(job.error || 'Ошибка расчёта профиля: сервер не вернул описание ошибки');
     }
   }
 }
@@ -178,24 +175,18 @@ export async function telegramCacheStatus(chat, userId, username = null, chatInd
 }
 
 async function telegramReportFile(format, profile, { signal = null } = {}) {
-  const response = await fetch(`${API_URL}/telegram/report.${format}`, {
+  const fallbackDetail = `Не удалось сформировать отчёт ${String(format).toUpperCase()}`;
+  const response = await apiFetch(`/telegram/report.${format}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     // Экспорт получает уже рассчитанный профиль. Telegram JSON и модели здесь
     // не участвуют: файл не может «уехать» в другой анализ и не ждёт кэш.
     body: JSON.stringify({ profile }),
     signal,
-  });
+  }, fallbackDetail);
 
   if (!response.ok) {
-    let detail = 'Ошибка генерации отчёта';
-    try {
-      const body = await response.json();
-      if (body?.detail) detail = String(body.detail);
-    } catch {
-      // тело ошибки не JSON — оставляем общий текст
-    }
-    throw new Error(detail);
+    throw await readError(response, fallbackDetail);
   }
 
   return response.blob();
@@ -236,43 +227,31 @@ export async function telegramReportPdf(profile, { signal = null } = {}) {
 }
 
 export async function telegramChats(chat) {
-  const response = await fetch(`${API_URL}/telegram/chats`, {
+  const fallbackDetail = 'Не удалось прочитать список чатов Telegram';
+  const response = await apiFetch('/telegram/chats', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(chat?.messages || chat?.chats ? chat : { messages: [] }),
-  });
+  }, fallbackDetail);
 
   if (!response.ok) {
-    let detail = 'Ошибка чтения списка чатов';
-    try {
-      const body = await response.json();
-      if (body?.detail) detail = String(body.detail);
-    } catch {
-      // keep fallback detail
-    }
-    throw new Error(detail);
+    throw await readError(response, fallbackDetail);
   }
 
   return response.json();
 }
 
 export async function telegramParticipants(chat, chatIndex = null) {
+  const fallbackDetail = 'Не удалось прочитать список участников чата';
   const payload = chat?.messages || chat?.chats ? { ...chat, chatIndex } : { messages: [], chatIndex };
-  const response = await fetch(`${API_URL}/telegram/participants`, {
+  const response = await apiFetch('/telegram/participants', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
-  });
+  }, fallbackDetail);
 
   if (!response.ok) {
-    let detail = 'Ошибка чтения участников';
-    try {
-      const body = await response.json();
-      if (body?.detail) detail = String(body.detail);
-    } catch {
-      // keep fallback detail
-    }
-    throw new Error(detail);
+    throw await readError(response, fallbackDetail);
   }
 
   return response.json();
@@ -289,21 +268,15 @@ export function downloadFile(filename, blob) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export async function telegramSemanticSearch(chat, query, topUsers = 5, perUserK = 2, minScore = 0.15, computeMode = 'auto') {
-  const response = await fetch(`${API_URL}/telegram/semantic-search`, {
+  const fallbackDetail = 'Не удалось выполнить семантический поиск по участникам';
+  const response = await apiFetch('/telegram/semantic-search', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ chat, query, topUsers, perUserK, minScore, computeMode }),
-  });
+  }, fallbackDetail);
 
   if (!response.ok) {
-    let detail = 'Ошибка ответа от сервера';
-    try {
-      const body = await response.json();
-      if (body?.detail) detail = String(body.detail);
-    } catch {
-      // keep fallback detail
-    }
-    throw new Error(detail);
+    throw await readError(response, fallbackDetail);
   }
 
   return response.json();
@@ -314,30 +287,34 @@ export function getApiBaseUrl() {
 }
 
 export async function getModelsStatus() {
-  const response = await fetch(`${API_URL}/models/status`);
-  if (!response.ok) throw await readError(response, 'Не удалось получить состояние вычислений');
+  const fallbackDetail = 'Не удалось получить состояние backend (/models/status)';
+  const response = await apiFetch('/models/status', {}, fallbackDetail);
+  if (!response.ok) throw await readError(response, fallbackDetail);
   return response.json();
 }
 
 export async function telegramMediaCapabilities() {
-  const response = await fetch(`${API_URL}/telegram/media-capabilities`);
-  if (!response.ok) throw await readError(response, 'Не удалось проверить поиск по медиа');
+  const fallbackDetail = 'Не удалось проверить поддержку поиска по медиа';
+  const response = await apiFetch('/telegram/media-capabilities', {}, fallbackDetail);
+  if (!response.ok) throw await readError(response, fallbackDetail);
   return response.json();
 }
 
 export async function telegramMediaIndex(entries, { signal } = {}) {
+  const fallbackDetail = 'Не удалось подготовить медиа для поиска';
   const form = new FormData();
   form.append('manifest', JSON.stringify(entries.map(({ sourcePath, path, kind }) => ({ sourcePath, path, kind }))));
   entries.forEach((entry, index) => form.append('files', entry.file, entry.file.name || `media-${index}`));
-  const response = await fetch(`${API_URL}/telegram/media-index`, { method: 'POST', body: form, signal });
-  if (!response.ok) throw await readError(response, 'Не удалось подготовить медиа для поиска');
+  const response = await apiFetch('/telegram/media-index', { method: 'POST', body: form, signal }, fallbackDetail);
+  if (!response.ok) throw await readError(response, fallbackDetail);
   return response.json();
 }
 
 export async function telegramDeleteMediaIndex(sessionId) {
   if (!sessionId) return { deleted: false };
-  const response = await fetch(`${API_URL}/telegram/media-index/${encodeURIComponent(sessionId)}`, { method: 'DELETE' });
-  if (!response.ok) throw await readError(response, 'Не удалось удалить временную медиа-сессию');
+  const fallbackDetail = 'Не удалось удалить временную медиа-сессию';
+  const response = await apiFetch(`/telegram/media-index/${encodeURIComponent(sessionId)}`, { method: 'DELETE' }, fallbackDetail);
+  if (!response.ok) throw await readError(response, fallbackDetail);
   return response.json();
 }
 
@@ -356,12 +333,12 @@ export async function telegramSearch(chat, query, options = {}) {
 }
 
 async function postJson(path, payload, fallbackDetail, signal = null) {
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await apiFetch(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
     signal,
-  });
+  }, fallbackDetail);
 
   if (!response.ok) {
     throw await readError(response, fallbackDetail);

@@ -7,6 +7,7 @@ from app.importer.telegram_export import (
     get_subscriptions,
     get_user_messages_with_meta,
     get_user_stats,
+    get_username,
     iter_chats,
     resolve_chat,
 )
@@ -225,3 +226,20 @@ def test_model_registry_keeps_cpu_and_gpu_variants_separate(monkeypatch):
             assert registry.get_embedding_model() is gpu_model
     finally:
         registry.reset_models()
+
+def test_participants_fall_back_to_display_name_without_from_id():
+    chat = {"messages": [
+        {"id": 1, "type": "message", "from": "Иван", "date": "2026-11-24T10:00:00", "text": "раз"},
+        {"id": 2, "type": "message", "from": "  иван ", "date": "2026-11-24T10:01:00", "text": "два"},
+        {"id": 3, "type": "message", "from": "Мария", "date": "2026-11-24T10:02:00", "text": "ответ"},
+        {"id": 4, "type": "message", "date": "2026-11-24T10:03:00", "text": "без автора"},
+    ]}
+    parts = get_participants(chat)
+    assert [(p["id"], p["name"], p["messageCount"]) for p in parts] == [
+        ("name:иван", "Иван", 2),
+        ("name:мария", "Мария", 1),
+    ]
+    items = get_user_messages_with_meta(chat, "name:иван")
+    assert [item["messageId"] for item in items] == [1, 2]
+    assert get_username(chat, "name:иван") == "Иван"
+    assert get_user_stats(chat, "name:иван")["textMessages"] == 2

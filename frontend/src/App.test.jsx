@@ -219,7 +219,7 @@ describe('App smoke and automatic DOCX tests', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Импорт/ })[0]);
     fireEvent.click(screen.getByText(/Открыть синтетический демо-профиль/));
     await screen.findByRole('document', { name: 'Итоговый документ отчёта' }, { timeout: 3000 });
-    await waitFor(() => expect(screen.getAllByTitle('Александр Ковалёв')).toHaveLength(2));
+    await waitFor(() => expect(screen.getAllByTitle('Дмитрий Ковалёв')).toHaveLength(2));
     expect(localStorage.getItem('a-t:active-report')).not.toBe(firstId);
   });
 
@@ -243,11 +243,11 @@ describe('App smoke and automatic DOCX tests', () => {
       const path = String(url);
       if (path.endsWith('/models/status')) return Promise.resolve(jsonResponse({ compute: { mode: 'cpu', device: 'cpu' } }));
       if (path.endsWith('/telegram/chats')) return Promise.resolve(jsonResponse({
-        chats: [{ index: 0, id: 'chat-100', name: 'Александр Ковалёв', type: 'personal_chat', textMessageCount: 73 }],
+        chats: [{ index: 0, id: 'chat-100', name: 'Дмитрий Ковалёв', type: 'personal_chat', textMessageCount: 73 }],
         subscriptions: [],
       }));
       if (path.endsWith('/telegram/participants')) return Promise.resolve(jsonResponse({
-        participants: [{ id: 'u100', name: 'Александр Ковалёв', messageCount: 73 }],
+        participants: [{ id: 'u100', name: 'Дмитрий Ковалёв', messageCount: 73 }],
       }));
       if (path.endsWith('/telegram/media-capabilities')) return Promise.resolve(jsonResponse({ enabled: false }));
       if (path.endsWith('/telegram/link-preview')) return Promise.resolve(jsonResponse({ status: 'unsupported' }));
@@ -257,7 +257,7 @@ describe('App smoke and automatic DOCX tests', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Загрузить демо-экспорт/ }));
     expect(await screen.findByRole('textbox', { name: 'Поиск по экспорту' })).toBeInTheDocument();
-    expect((await screen.findAllByText('Александр Ковалёв'))[0]).toBeInTheDocument();
+    expect((await screen.findAllByText('Дмитрий Ковалёв'))[0]).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/telegram/chats'))).toBe(true);
   });
 
@@ -443,5 +443,51 @@ describe('App smoke and automatic DOCX tests', () => {
     expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/telegram/report.docx'))).toHaveLength(1);
     const saved = await loadReport(localStorage.getItem('a-t:active-report'));
     await expect(blobText(saved.docxBlob)).resolves.toBe('demo docx');
+  });
+
+  it('imports a group JSON without from_id/username and keeps «Профиль чата» available', async () => {
+    const groupJson = JSON.stringify({
+      name: 'Рабочая группа',
+      type: 'supergroup',
+      id: 55,
+      messages: [
+        { id: 1, type: 'message', from: 'Иван', date: '2026-11-24T10:00:00', text: 'привет группе' },
+      ],
+    });
+    const file = new File([groupJson], 'message1.json', { type: 'application/json' });
+    Object.defineProperty(file, 'text', { value: async () => groupJson });
+    const fetchMock = vi.fn((url) => {
+      const path = String(url);
+      if (path.endsWith('/models/status')) return Promise.resolve(jsonResponse({ compute: { mode: 'cpu', device: 'cpu' } }));
+      if (path.endsWith('/telegram/chats')) {
+        return Promise.resolve(jsonResponse({
+          chats: [{ index: 0, name: 'Рабочая группа', type: 'supergroup', textMessageCount: 1 }],
+          subscriptions: [{ index: 0, name: 'Рабочая группа', type: 'supergroup', messageCount: 1 }],
+        }));
+      }
+      if (path.endsWith('/telegram/participants')) {
+        return Promise.resolve(jsonResponse({ participants: [{ id: 'name:иван', name: 'Иван', messageCount: 1 }] }));
+      }
+      if (path.endsWith('/telegram/media-capabilities')) return Promise.resolve(jsonResponse({ enabled: false }));
+      return Promise.resolve(jsonResponse({}));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const { container } = render(<App />);
+    fireEvent.change(container.querySelector('input[accept=".json,application/json"]'), { target: { files: [file] } });
+
+    expect(await screen.findByRole('textbox', { name: 'Поиск по экспорту' })).toBeInTheDocument();
+    expect(await screen.findByText(/нет from_id\/username/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Группы/ }));
+    const chatCard = container.querySelector('.board-card--chat');
+    expect(chatCard).toBeTruthy();
+    fireEvent.click(chatCard);
+    expect(await screen.findByRole('button', { name: /Профиль чата/ })).toBeInTheDocument();
+  });
+
+  it('shows an explicit backend-unavailable error when the API returns 502', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('Bad Gateway', { status: 502 }))));
+    render(<App />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Бэкенд недоступен (502 Bad Gateway)');
+    expect(screen.getByRole('alert')).toHaveTextContent('docker compose up или uvicorn на порту 8000');
   });
 });

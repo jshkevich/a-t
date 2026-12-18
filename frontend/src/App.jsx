@@ -30,8 +30,9 @@ import {
   demoSubscriptions,
   demoUserId,
 } from './constants/demoWorkspace.js';
-import { getChatListLocal, getChatTextMessages, getParticipants, getSubscriptionsLocal, getUserMessages, iterChatsLocal } from './utils/chat.js';
+import { getChatListLocal, getChatTextMessages, getParticipants, getSubscriptionsLocal, getUserMessages, hasNameOnlyAuthors, iterChatsLocal } from './utils/chat.js';
 import { mergeExports } from './utils/importWorkspace.js';
+import { formatJsonParseError } from './utils/errorText.js';
 import { collectMediaFiles, deserializeMediaFiles, serializeMediaFiles } from './utils/mediaFiles.js';
 import { applyTheme, readPreferences, savePreferences } from './utils/preferences.js';
 import { contentUrl, contentWithoutSource, parseContentTarget } from './utils/contentTarget.js';
@@ -152,6 +153,19 @@ function readRoute() {
   }
   if (path === '/from:') return '/search';
   return ['/import', '/search', '/content', '/report', '/settings'].includes(path) ? path : '/import';
+}
+
+function describeAuthorWarning(json, chatIndex, participantsList) {
+  if (!getChatTextMessages(json, chatIndex).length) return '';
+  if (!participantsList?.length) {
+    return 'Предупреждение импорта: в JSON нет from_id и from — авторы не определены. '
+      + 'Чат загружен: откройте его и нажмите «Профиль чата».';
+  }
+  if (hasNameOnlyAuthors(json, chatIndex)) {
+    return 'Предупреждение импорта: в JSON нет from_id/username — участники определены по имени из поля from; '
+      + 'возможны совпадения однофамильцев. Профиль чата доступен кнопкой «Профиль чата».';
+  }
+  return '';
 }
 
 function TabEmpty({ title, text, actionLabel, onAction }) {
@@ -308,8 +322,11 @@ function App() {
           setComputeStatusError('');
         }
       })
-      .catch(() => {
-        if (!cancelled) setComputeStatusError('Backend недоступен. Выбор CPU остаётся доступным.');
+      .catch((statusError) => {
+        if (cancelled) return;
+        const message = statusError?.message || 'Не удалось подключиться к backend.';
+        setComputeStatusError(message);
+        setError((current) => current || `Ошибка запуска backend: ${message}`);
       });
     return () => { cancelled = true; };
   }, []);
@@ -680,7 +697,7 @@ function App() {
     const allFiles = Array.from(fileList || []);
     const files = allFiles.filter((file) => file && file.name.toLowerCase().endsWith('.json'));
     if (!files.length) {
-      setError('Выберите JSON-файлы из экспорта Telegram Desktop.');
+      setError('Ошибка импорта: выберите JSON-файл экспорта Telegram Desktop (result.json или message*.json).');
       return;
     }
 
@@ -700,25 +717,33 @@ function App() {
           const json = await parseExportJson(await file.text());
           items.push({ file, data: json });
         } catch (parseError) {
-          parseErrors.push(`${file.name}: ${parseError?.message || 'не удалось разобрать JSON'}`);
+          parseErrors.push(`Ошибка разбора JSON [${file.name}]: ${formatJsonParseError(parseError)}`);
         }
       }
 
       const workspace = mergeExports(items);
       const warnings = [...parseErrors, ...workspace.warnings];
-      if (!workspace.summary.chats) throw new Error('В выбранных JSON нет сообщений или списка чатов.');
-      if (warnings.length) setError(warnings.join(' · '));
+      if (!workspace.summary.chats) {
+        const details = warnings.length ? ` Детали: ${warnings.join('; ')}` : '';
+        throw new Error(`Ошибка импорта: в выбранных JSON не найдено ни одного чата Telegram (нет поля messages или chats.list).${details}`);
+      }
 
       setLoadingStep('Собираем чаты и подписки...');
       let chats = [];
       let subs = [];
+      let backendIssue = null;
       try {
         const response = await telegramChats(workspace.rawChat);
         chats = response?.chats ?? [];
         subs = response?.subscriptions ?? [];
-      } catch {
+      } catch (error) {
+        backendIssue = error;
         chats = getChatListLocal(workspace.rawChat);
         subs = getSubscriptionsLocal(workspace.rawChat);
+      }
+      if (backendIssue) {
+        const reason = backendIssue?.message || 'сервер не отвечает';
+        warnings.push(`Ошибка подключения к backend: ${reason}. Использован локальный разбор JSON; анализ доступен после запуска backend.`);
       }
 
       setRawChat(workspace.rawChat);
@@ -728,19 +753,24 @@ function App() {
       setChatList(chats);
       setParticipants([]);
       setActiveChatIndex(null);
+      if (warnings.length) setError(warnings.join(' · '));
 
       if (chats.length === 1) {
-        setLoadingStep('Ищем участников...');
+        setLoadingStep('Проверяем текстовые сообщения и участников...');
         const chatIndex = chats[0].index;
-        const usersList = await loadParticipantsForChat(workspace.rawChat, chatIndex);
-        if (usersList.length === 0) {
-          setError('В этом файле не найдено текстовых сообщений с отправителями.');
+        const chatName = chats[0].name || `Чат ${chatIndex + 1}`;
+        const chatTexts = getChatTextMessages(workspace.rawChat, chatIndex);
+        if (!chatTexts.length) {
+          setError(`Ошибка импорта чата «${chatName}»: нет текстовых сообщений для анализа — служебные сообщения и вложения без подписей не учитываются.`);
           setStatus('idle');
           navigate('/import');
           return;
         }
+        const usersList = await loadParticipantsForChat(workspace.rawChat, chatIndex);
         setActiveChatIndex(chatIndex);
         setParticipants(usersList);
+        const authorWarning = describeAuthorWarning(workspace.rawChat, chatIndex, usersList);
+        if (authorWarning) setError(authorWarning);
         setStatus('picking_user');
         navigate('/search');
         return;
@@ -749,7 +779,7 @@ function App() {
       setStatus('picking_chat');
       navigate('/search');
     } catch (fileError) {
-      setError(fileError?.message || 'Ошибка в формате файла Telegram JSON. Убедитесь, что это корректный дамп (single-chat или result.json).');
+      setError(fileError?.message || 'Ошибка формата файла Telegram JSON. Убедитесь, что это корректный дамп (single-chat или result.json).');
       setStatus('idle');
       navigate('/import');
       console.error(fileError);
@@ -762,6 +792,12 @@ function App() {
 
   const handleChatSelect = async (chatIndex) => {
     if (busyRef.current || !rawChat) return;
+    const chat = chatList.find((item) => item.index === chatIndex);
+    const chatName = chat?.name || `Чат ${chatIndex + 1}`;
+    if (!getChatTextMessages(rawChat, chatIndex).length) {
+      setError(`Ошибка выбора чата «${chatName}»: нет текстовых сообщений для анализа — служебные сообщения и вложения без подписей не учитываются.`);
+      return;
+    }
     navigate('/search');
     busyRef.current = true;
     setBusyChat(chatIndex);
@@ -769,12 +805,10 @@ function App() {
     try {
       await nextPaint();
       const usersList = await loadParticipantsForChat(rawChat, chatIndex);
-      if (usersList.length === 0) {
-        setError('В этом чате нет текстовых сообщений с отправителями.');
-        return;
-      }
       setActiveChatIndex(chatIndex);
       setParticipants(usersList);
+      const authorWarning = describeAuthorWarning(rawChat, chatIndex, usersList);
+      if (authorWarning) setError(authorWarning);
       setStatus('picking_user');
       navigate('/search');
     } finally {
@@ -840,7 +874,9 @@ function App() {
       ? getChatTextMessages(workspace.rawChat, targetChatIndex)
       : getUserMessages(workspace.rawChat, userId, targetChatIndex);
     if (messages.length === 0) {
-      setError(scope === 'chat' ? 'В этом чате нет текстовых сообщений.' : 'У этого пользователя нет текстовых сообщений.');
+      setError(scope === 'chat'
+        ? `Ошибка анализа чата «${scopeName || chatList.find((item) => item.index === targetChatIndex)?.name || 'Чат'}»: нет текстовых сообщений для анализа — служебные сообщения и вложения без подписей не учитываются.`
+        : `Ошибка анализа участника «${displayName || `user:${userId}`}»: нет текстовых сообщений для анализа.`);
       setStatus('picking_user');
       setAnalysisProgress({ status: 'idle', stageLabel: '', progress: 0, elapsedMs: 0 });
       return;
@@ -914,7 +950,7 @@ function App() {
     } catch (analysisError) {
       const message = analysisError?.message && !/failed to fetch|networkerror|load failed/i.test(analysisError.message)
         ? analysisError.message
-        : `Ошибка связи с сервером (${getApiBaseUrl()}). Убедитесь, что Python-бэкенд запущен.`;
+        : `Бэкенд недоступен: не удалось связаться с API (${getApiBaseUrl() || window.location.origin}). Проверьте, что FastAPI запущен (docker compose up или uvicorn на порту 8000), и повторите расчёт.`;
       setError(message);
       if (data) {
         setStatus('report');

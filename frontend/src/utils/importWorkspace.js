@@ -60,6 +60,32 @@ function chatsFrom(data) {
   return [];
 }
 
+function invalidExportReason(data) {
+  if (Array.isArray(data)) return 'корневой элемент должен быть объектом, а не массивом';
+  if (!data || typeof data !== 'object') return 'корневое значение должно быть JSON-объектом';
+  if (data.messages !== undefined && !Array.isArray(data.messages)) {
+    return 'поле messages должно быть массивом сообщений';
+  }
+  if (data.messages !== undefined && data.chats !== undefined) {
+    return 'одновременно указаны messages и chats — выберите один формат экспорта';
+  }
+  if (data.chats !== undefined) {
+    if (Array.isArray(data.chats)) {
+      return data.chats.length
+        ? 'в массиве chats нет объектов чатов'
+        : 'массив chats пуст';
+    }
+    if (data.chats && typeof data.chats === 'object') {
+      if (!Array.isArray(data.chats.list)) return 'поле chats.list должно быть массивом чатов';
+      return data.chats.list.length
+        ? 'в chats.list нет объектов чатов'
+        : 'массив chats.list пуст';
+    }
+    return 'поле chats должно быть объектом с list или массивом чатов';
+  }
+  return 'не найдены поля messages или chats.list';
+}
+
 /**
  * Собрать несколько JSON в формат, который уже понимает бэкенд:
  * { chats: { list: [{name, type, id, messages}, ...] } }.
@@ -84,7 +110,7 @@ export function mergeExports(items) {
     }
     const found = chatsFrom(data).filter((chat) => chat && typeof chat === 'object');
     if (!found.length) {
-      warnings.push(`${label}: в JSON нет messages или chats`);
+      warnings.push(`Ошибка структуры экспорта Telegram (${label}): ${invalidExportReason(data)}`);
       return;
     }
 
@@ -92,6 +118,9 @@ export function mergeExports(items) {
     let sourceTextMessages = 0;
     found.forEach((chat, chatIndex) => {
       const messages = Array.isArray(chat.messages) ? chat.messages : [];
+      if (!Array.isArray(chat.messages)) {
+        warnings.push(`Ошибка структуры чата (${label}): у чата «${chat.name || `Чат ${chatIndex + 1}`}» поле messages отсутствует или не массив`);
+      }
       sourceMessages += messages.length;
       sourceTextMessages += messages.filter(hasText).length;
       const baseId = String(chat.id || `chat:${chatIndex}`);

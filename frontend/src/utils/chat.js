@@ -11,6 +11,41 @@ export function extractText(textData) {
   return '';
 }
 
+/** Имя автора из любого варианта Telegram-экспорта (from/from_name/author/sender). */
+export function messageAuthorName(message) {
+  for (const key of ['from', 'from_name', 'author', 'sender', 'actor']) {
+    const value = message?.[key];
+    if (value === undefined || value === null || value === '') continue;
+    if (typeof value === 'object') {
+      const nested = value.name || value.title || value.username;
+      if (nested) return String(nested).trim().replace(/\s+/g, ' ');
+      continue;
+    }
+    return String(value).trim().replace(/\s+/g, ' ');
+  }
+  return '';
+}
+
+/**
+ * Стабильный id автора: from_id, иначе синтетический ключ по имени.
+ * Совпадает с backend `_author_id` для групповых JSON без from_id/username.
+ */
+export function authorIdOf(message) {
+  const raw = message?.from_id;
+  if (raw !== undefined && raw !== null && String(raw).trim() !== '') return String(raw);
+  const name = messageAuthorName(message);
+  return name ? `name:${name.toLowerCase()}` : '';
+}
+
+export function hasNameOnlyAuthors(chatJson, chatIndex = null) {
+  const active = chatJson?.messages ? chatJson : resolveChatLocal(chatJson, chatIndex);
+  return (active.messages || []).some((message) => (
+    message?.type === 'message'
+    && messageAuthorName(message)
+    && (message.from_id === undefined || message.from_id === null || String(message.from_id).trim() === '')
+  ));
+}
+
 // Нормализация входа как на бэкенде (iter_chats): всегда список чатов.
 export function iterChatsLocal(raw) {
   if (!raw || typeof raw !== 'object') return [];
@@ -66,13 +101,14 @@ function participantsOf(messages) {
   const usersMap = {};
   const messageCount = {};
   (messages || []).forEach((message) => {
-    if (message?.from && message?.from_id !== undefined && message?.from_id !== null && message?.type === 'message') {
-      const uid = String(message.from_id);
-      usersMap[uid] = message.from;
-      const text = extractText(message.text);
-      if (text.trim().length > 0) {
-        messageCount[uid] = (messageCount[uid] ?? 0) + 1;
-      }
+    if (message?.type !== 'message') return;
+    const uid = authorIdOf(message);
+    if (!uid) return;
+    const name = messageAuthorName(message) || uid;
+    if (!usersMap[uid]) usersMap[uid] = name;
+    const text = extractText(message.text);
+    if (text.trim().length > 0) {
+      messageCount[uid] = (messageCount[uid] ?? 0) + 1;
     }
   });
 
@@ -90,7 +126,7 @@ export function getUserMessages(chatJson, userId, chatIndex = null) {
   const active = chatJson?.messages && chatIndex === null ? chatJson : resolveChatLocal(chatJson, chatIndex);
   const want = String(userId);
   return (active.messages || [])
-    .filter((message) => String(message?.from_id) === want && message?.type === 'message')
+    .filter((message) => message?.type === 'message' && authorIdOf(message) === want)
     .map((message) => extractText(message.text))
     .filter((text) => text.trim().length > 0);
 }

@@ -70,8 +70,41 @@ def parse_message_date(value: Any) -> datetime | None:
     return None
 
 
+def _author_name(message: dict) -> str:
+    """Имя автора из экспорта Telegram.
+
+    В разных выгрузках поле называется `from`, `from_name`, `author` или
+    `sender`. Для group-экспорта без `from_id` и `username` это единственный
+    идентификатор участника, поэтому не теряем его.
+    """
+    raw = None
+    for key in ("from", "from_name", "author", "sender", "actor"):
+        value = message.get(key)
+        if value not in (None, ""):
+            raw = value
+            break
+    if isinstance(raw, dict):
+        raw = raw.get("name") or raw.get("title") or raw.get("username") or ""
+    if raw is None:
+        return ""
+    return " ".join(str(raw).split())
+
+
+def _normalize_author_key(name: str) -> str:
+    return " ".join(str(name or "").split()).casefold()
+
+
+def _author_id(message: dict, name: str | None = None) -> str:
+    """Стабильный id автора: from_id, иначе синтетический ключ по имени."""
+    raw = message.get("from_id")
+    if raw is not None and str(raw).strip() != "":
+        return str(raw)
+    author = _author_name(message) if name is None else name
+    return f"name:{_normalize_author_key(author)}" if author else ""
+
+
 def _message_meta(message: dict) -> dict[str, Any]:
-    """Дополнительные признаки сообщения: медиа, форварды (P1)."""
+    """Дополнительные признаки сообщения: медиа, форварды, автор (P1)."""
     text = extract_text(message.get("text"))
     has_media = any(
         message.get(key) not in (None, "", [])
@@ -85,6 +118,8 @@ def _message_meta(message: dict) -> dict[str, Any]:
             or forwarded_from.get("title")
             or "пересланное сообщение"
         )
+    author = _author_name(message)
+    author_id = _author_id(message, author)
     raw_date = message.get("date")
     if raw_date in (None, ""):
         raw_date = message.get("date_unixtime")
@@ -95,8 +130,8 @@ def _message_meta(message: dict) -> dict[str, Any]:
         "date": parse_message_date(raw_date),
         "rawDate": str(raw_date) if raw_date not in (None, "") else "",
         "messageId": message.get("id"),
-        "author": str(message.get("from") or ""),
-        "authorId": str(message.get("from_id") or ""),
+        "author": author,
+        "authorId": author_id,
     }
 
 
@@ -209,24 +244,26 @@ def get_participants(chat_json: dict) -> list[dict[str, str | int]]:
     first_seen: dict[str, str] = {}
     last_seen: dict[str, str] = {}
     for message in chat_json.get("messages", []) or []:
-        if (
-            isinstance(message, dict)
-            and message.get("from")
-            and message.get("from_id")
-            and message.get("type") == "message"
-        ):
-            uid = str(message["from_id"])
-            users_map[uid] = str(message["from"])
-            meta = _message_meta(message)
-            if meta["has_text"]:
-                counts[uid] = counts.get(uid, 0) + 1
-            if meta["has_media"]:
-                media_counts[uid] = media_counts.get(uid, 0) + 1
-            raw_date = message.get("date")
-            if raw_date and uid not in first_seen:
-                first_seen[uid] = str(raw_date)
-            if raw_date:
-                last_seen[uid] = str(raw_date)
+        if not isinstance(message, dict) or message.get("type") != "message":
+            continue
+        name = _author_name(message)
+        uid = _author_id(message, name)
+        # Групповые выгрузки могут не содержать from_id/username. Тогда
+        # группируем по видимому имени автора; сообщения без имени и id
+        # остаются в корпусе чата, но не создают фиктивного участника.
+        if not uid:
+            continue
+        users_map.setdefault(uid, name or uid)
+        meta = _message_meta(message)
+        if meta["has_text"]:
+            counts[uid] = counts.get(uid, 0) + 1
+        if meta["has_media"]:
+            media_counts[uid] = media_counts.get(uid, 0) + 1
+        raw_date = message.get("date")
+        if raw_date and uid not in first_seen:
+            first_seen[uid] = str(raw_date)
+        if raw_date:
+            last_seen[uid] = str(raw_date)
 
     participants = [
         {
@@ -248,9 +285,9 @@ def get_user_messages(chat_json: dict, user_id: str) -> list[str]:
     for message in chat_json.get("messages", []) or []:
         if not isinstance(message, dict):
             continue
-        if str(message.get("from_id")) != str(user_id):
-            continue
         if message.get("type") != "message":
+            continue
+        if _author_id(message) != str(user_id):
             continue
         text = extract_text(message.get("text"))
         if text and text.strip():
@@ -267,7 +304,9 @@ def _iter_message_items(chat_json: dict, user_id: str | None = None):
     for message_index, message in enumerate(chat_json.get("messages", []) or []):
         if not isinstance(message, dict) or message.get("type") != "message":
             continue
-        if user_id is not None and str(message.get("from_id")) != str(user_id):
+        name = _author_name(message)
+        uid = _author_id(message, name)
+        if user_id is not None and uid != str(user_id):
             continue
         text = extract_text(message.get("text"))
         meta = _message_meta(message)
@@ -280,8 +319,8 @@ def _iter_message_items(chat_json: dict, user_id: str | None = None):
             "messageId": meta["messageId"],
             "messageIndex": message_index,
             "rawDate": meta["rawDate"],
-            "author": meta["author"] or "Без автора",
-            "authorId": meta["authorId"],
+            "author": name or "Без автора",
+            "authorId": uid,
             "hasMedia": meta["has_media"],
         }
 
@@ -341,9 +380,9 @@ def get_user_stats(chat_json: dict, user_id: str) -> dict:
     for message in chat_json.get("messages", []) or []:
         if not isinstance(message, dict):
             continue
-        if str(message.get("from_id")) != str(user_id):
-            continue
         if message.get("type") != "message":
+            continue
+        if _author_id(message) != str(user_id):
             continue
         meta = _message_meta(message)
         if meta["has_text"]:
@@ -369,9 +408,11 @@ def get_username(chat_json: dict, user_id: str) -> str | None:
     for message in chat_json.get("messages", []) or []:
         if not isinstance(message, dict):
             continue
-        if str(message.get("from_id")) != str(user_id):
+        if message.get("type") != "message":
             continue
-        name = message.get("from")
+        if _author_id(message) != str(user_id):
+            continue
+        name = _author_name(message)
         if name:
-            return str(name)
+            return name
     return None

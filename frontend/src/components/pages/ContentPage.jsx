@@ -23,7 +23,7 @@ import {
   Video,
   X,
 } from 'lucide-react';
-import { extractText, iterChatsLocal } from '../../utils/chat.js';
+import { authorIdOf, extractText, iterChatsLocal, messageAuthorName } from '../../utils/chat.js';
 import { findMediaFile } from '../../utils/mediaFiles.js';
 import { dateParts, mediaOf } from '../../utils/searchWorkspace.js';
 import { extractUrls } from '../../utils/searchViews.js';
@@ -348,9 +348,9 @@ function Thread({ chat, messages, urlFor, sourceTarget, onOpenContent, linkPrevi
                 tabIndex={target ? -1 : undefined}
                 aria-current={target ? 'true' : undefined}
               >
-                <span className="content-message__avatar" aria-hidden="true">{String(message.from || '?').charAt(0).toUpperCase()}</span>
+                <span className="content-message__avatar" aria-hidden="true">{String(messageAuthorName(message) || '?').charAt(0).toUpperCase()}</span>
                 <div className="content-message__body">
-                  <header><b>{message.from || 'Без автора'}</b><time>{String(message.date || '').slice(11, 16)}</time>{message.forwarded_from || message.forward_from ? <small>переслано</small> : null}</header>
+                  <header><b>{messageAuthorName(message) || 'Без автора'}</b><time>{String(message.date || '').slice(11, 16)}</time>{message.forwarded_from || message.forward_from ? <small>переслано</small> : null}</header>
                   {message.text ? <p>{extractText(message.text)}</p> : null}
                   <MessageLinkPreviews text={extractText(message.text)} previews={linkPreviews} enabledUrls={previewUrls} />
                   <Attachment message={message} urlFor={urlFor} onOpenContent={onOpenContent} chatIndex={chat.index} />
@@ -395,11 +395,11 @@ export default function ContentPage({
   const people = useMemo(() => {
     const map = new Map();
     ordinary.forEach((message) => {
-      if (message.from_id === undefined || message.from_id === null) return;
-      const id = String(message.from_id);
-      const current = map.get(id) || { id, name: message.from || id, count: 0 };
+      const id = authorIdOf(message);
+      if (!id) return;
+      const current = map.get(id) || { id, name: messageAuthorName(message) || id, count: 0 };
       current.count += 1;
-      current.name = message.from || current.name;
+      current.name = messageAuthorName(message) || current.name;
       map.set(id, current);
     });
     const server = new Map((participants || []).map((person) => [String(person.id), person]));
@@ -408,7 +408,7 @@ export default function ContentPage({
 
   const person = kind === 'participant' ? people.find((item) => item.id === String(target.personId)) || { id: String(target.personId || ''), name: `Участник ${target.personId || ''}`, count: 0 } : null;
   const messages = useMemo(() => {
-    if (kind === 'participant') return ordinary.filter((message) => String(message.from_id) === String(target.personId));
+    if (kind === 'participant') return ordinary.filter((message) => authorIdOf(message) === String(target.personId));
     if (kind === 'day') return allMessages.filter((message) => String(message.date || '').slice(0, 10) === target.date);
     if (kind === 'media') return allMessages.filter((message) => matchesMessage(message, target));
     return allMessages;
@@ -461,7 +461,7 @@ export default function ContentPage({
   const highlightedSource = highlighted ? {
     kind: 'message',
     label: `Сообщение №${highlighted.messageId ?? highlighted.messageIndex + 1}`,
-    author: highlighted.from || 'Без автора',
+    author: messageAuthorName(highlighted) || 'Без автора',
     date: highlighted.date || '',
   } : null;
 

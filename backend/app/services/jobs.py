@@ -231,7 +231,7 @@ class AnalysisJob:
     def fail(self, message: str) -> None:
         with self.lock:
             self.status = "error"
-            self.error = message or "Не удалось посчитать профиль"
+            self.error = message or "Ошибка расчёта профиля: сервер не вернул описание ошибки"
             self.stage_label = "Ошибка расчёта"
             self.finished_at = time.time()
 

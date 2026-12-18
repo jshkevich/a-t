@@ -1,0 +1,26 @@
+# Профиль качества для GPU с 12+ ГБ VRAM (например, NVIDIA RTX 3060 12 ГБ).
+#
+# Запускать поверх обычной GPU- и quality-сборки:
+#
+#   docker compose -f docker-compose.yml \
+#                  -f docker-compose.gpu.yml \
+#                  -f docker-compose.quality.yml \
+#                  -f docker-compose.quality-12gb.yml up -d --build
+#
+# Отличие от quality-профиля для 6 ГБ: LLM-адъюдикатор — Qwen3.5-4B в NF4.
+# По замерам проекта (50 синтетических примеров участия) 4B NF4 даёт
+# точность участия 1,00 и ECE 0,00 против 0,96 / 0,12 у 2B bf16; на полном
+# каскаде вердикты совпадают, но 4B вдвое медленнее. Пик VRAM — около
+# 4,1 ГБ, поэтому на 12 ГБ модель помещается с запасом; остальные стадии
+# (EmbeddingGemma 2, GLiNER2.5, Laya) остаются как в quality-режиме.
+#
+# Если карта занята другим процессом или не хватает памяти, уберите этот
+# файл и используйте quality-профиль с 2B (или задайте RISK_LLM_QUANT=bf16).
+services:
+  backend:
+    build:
+      args:
+        INSTALL_BITSANDBYTES: "1"
+    environment:
+      RISK_LLM_MODEL: Qwen/Qwen3.5-4B
+      RISK_LLM_QUANT: nf4

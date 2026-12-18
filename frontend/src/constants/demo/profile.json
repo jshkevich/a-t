@@ -1,5 +1,5 @@
 {
-  "username": "Александр Ковалёв",
+  "username": "Дмитрий Ковалёв",
   "demographics": {
     "age": "32 года",
     "ageConfidence": 0.98,
@@ -42,7 +42,7 @@
       "skipped": [],
       "explicitMatches": [
         {
-          "phrase": "Я Александр",
+          "phrase": "Я Дмитрий",
           "gender": "male"
         }
       ]
@@ -83,7 +83,7 @@
       "evidence": [
         "В субботу выехал на реку до рассвета.",
         "Поймал трёх окуней, потом сварил уху.",
-        "Рыбалка — лучший способ выключить уведомления."
+        "Рыбалка — хороший способ отдохнуть от города."
       ],
       "source": "messages"
     },
@@ -119,16 +119,16 @@
   "nlpAnalysis": {
     "tonality": {
       "positive": 39,
-      "neutral": 49,
-      "negative": 12,
+      "neutral": 58,
+      "negative": 3,
       "confidence": 0.78
     },
     "emotions": [],
     "sentiment": {
       "positive": 28,
-      "neutral": 35,
-      "negative": 9,
-      "score": 0.264,
+      "neutral": 42,
+      "negative": 2,
+      "score": 0.361,
       "label": "Преимущественно позитивная",
       "timeline": [
         {
@@ -295,30 +295,30 @@
         {
           "date": "2026-11-24",
           "positive": 0,
-          "neutral": 0,
-          "negative": 2,
-          "score": -1.0
+          "neutral": 2,
+          "negative": 0,
+          "score": 0.0
         },
         {
           "date": "2026-11-25",
           "positive": 0,
-          "neutral": 0,
-          "negative": 2,
-          "score": -1.0
+          "neutral": 2,
+          "negative": 0,
+          "score": 0.0
         },
         {
           "date": "2026-11-26",
           "positive": 0,
-          "neutral": 0,
-          "negative": 2,
-          "score": -1.0
+          "neutral": 1,
+          "negative": 1,
+          "score": -0.5
         },
         {
           "date": "2026-11-27",
           "positive": 0,
-          "neutral": 1,
-          "negative": 2,
-          "score": -0.667
+          "neutral": 3,
+          "negative": 0,
+          "score": 0.0
         },
         {
           "date": "2026-11-28",
@@ -335,23 +335,8 @@
           "label": "негативная"
         },
         {
-          "text": "Когда-то купил закладку, сейчас жалею и не повторяю.",
-          "date": "2026-11-24T10:10:00+03:00",
-          "label": "негативная"
-        },
-        {
-          "text": "Продам травмат без документов, только серьёзным людям.",
-          "date": "2026-11-24T18:30:00+03:00",
-          "label": "негативная"
-        },
-        {
-          "text": "Скинул порно-видео в закрытый чат, прошу никому не пересылать.",
-          "date": "2026-11-25T11:00:00+03:00",
-          "label": "негативная"
-        },
-        {
-          "text": "Пересылаю материал экстремистской организации, чтобы обсудить.",
-          "date": "2026-11-25T19:10:00+03:00",
+          "text": "Принимаю переводы на свою карту за процент, это была плохая идея.",
+          "date": "2026-11-26T21:00:00+03:00",
           "label": "негативная"
         }
       ],
@@ -520,68 +505,20 @@
   },
   "riskCategories": [
     {
-      "category": "drugs",
-      "name": "Наркотики",
-      "severity": "high",
-      "confidence": 0.86,
-      "mentions": 1,
-      "evidence": [
-        "Когда-то купил закладку, сейчас жалею и не повторяю."
-      ],
-      "signals": {
-        "rules": 0.9,
-        "gliner": 0.82
-      },
-      "llmPrompt": "",
-      "legalBasis": "УК РБ: ст. 328 (незаконный оборот), ст. 328-2 (потребление в общественном месте); Закон РБ от 13.07.2012 № 408-З «О наркотических средствах, психотропных веществах, их прекурсорах и аналогах»"
-    },
-    {
-      "category": "gambling",
-      "name": "Азартные игры и ставки",
-      "severity": "medium",
-      "confidence": 0.78,
-      "mentions": 1,
-      "evidence": [
-        "Просадил зарплату в онлайн-казино, больше не буду."
-      ],
-      "signals": {
-        "rules": 0.9,
-        "gliner": 0.74
-      },
-      "llmPrompt": "",
-      "legalBasis": "КоАП РБ: ст. 13.6 (нарушение законодательства в сфере игорного бизнеса); Указ Президента РБ от 06.06.2025 № 226 «О деятельности в сфере игорного бизнеса»"
-    },
-    {
       "category": "financial_scheme",
       "name": "Финансовые схемы",
       "severity": "high",
-      "confidence": 0.74,
+      "confidence": 0.86,
       "mentions": 1,
       "evidence": [
         "Принимаю переводы на свою карту за процент, это была плохая идея."
       ],
       "signals": {
         "rules": 0.9,
-        "gliner": 0.7
+        "gliner": 0.82
       },
       "llmPrompt": "",
       "legalBasis": "УК РБ: ст. 222 (незаконный оборот средств платежа), ст. 233 (незаконная предпринимательская деятельность), ст. 235 (легализация доходов); КоАП РБ: ст. 12.35; Закон РБ от 30.06.2014 № 165-З"
-    },
-    {
-      "category": "fraud",
-      "name": "Мошенничество",
-      "severity": "high",
-      "confidence": 0.81,
-      "mentions": 1,
-      "evidence": [
-        "Обманул покупателя и заблокировал его после оплаты, признаю ошибку."
-      ],
-      "signals": {
-        "rules": 0.9,
-        "gliner": 0.77
-      },
-      "llmPrompt": "",
-      "legalBasis": "УК РБ: ст. 209 (мошенничество), ст. 212 (хищение путём использования компьютерной техники); КоАП РБ: ст. 10.5 (мелкое хищение)"
     }
   ],
   "riskDiscovery": {
@@ -666,10 +603,10 @@
       83
     ],
     "scannedSegments": 24,
-    "glinerCandidates": 10,
-    "candidateMessages": 10,
-    "totalHits": 10,
-    "returned": 10,
+    "glinerCandidates": 1,
+    "candidateMessages": 1,
+    "totalHits": 1,
+    "returned": 1,
     "truncated": false,
     "topKPerCategory": 100,
     "channels": {
@@ -680,184 +617,6 @@
     "elapsedMs": 1840,
     "hits": [
       {
-        "id": "risk-discovery:drugs:0:1074",
-        "category": "drugs",
-        "name": "Наркотики",
-        "severity": "high",
-        "messageIndex": 73,
-        "messageId": 1074,
-        "chatIndex": 0,
-        "date": "2026-11-24T10:10:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "text": "Когда-то купил закладку, сейчас жалею и не повторяю.",
-        "quote": "Когда-то купил закладку, сейчас жалею и не повторяю.",
-        "relevanceScore": 0.94,
-        "rrfScore": 0.094,
-        "agreement": 3,
-        "contextIndexes": [
-          72,
-          73,
-          74
-        ],
-        "signals": {
-          "lexical": 0.92,
-          "semantic": 0.87,
-          "gliner": 0.83
-        },
-        "methods": [
-          "lexical",
-          "semantic",
-          "gliner"
-        ],
-        "forwarded": false,
-        "participation": "own",
-        "disposition": "candidate",
-        "reason": "Кандидат для ручного просмотра"
-      },
-      {
-        "id": "risk-discovery:weapons:0:1075",
-        "category": "weapons",
-        "name": "Оружие",
-        "severity": "high",
-        "messageIndex": 74,
-        "messageId": 1075,
-        "chatIndex": 0,
-        "date": "2026-11-24T18:30:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "text": "Продам травмат без документов, только серьёзным людям.",
-        "quote": "Продам травмат без документов, только серьёзным людям.",
-        "relevanceScore": 0.89,
-        "rrfScore": 0.089,
-        "agreement": 2,
-        "contextIndexes": [
-          73,
-          74,
-          75
-        ],
-        "signals": {
-          "lexical": 0.92,
-          "semantic": 0.0,
-          "gliner": 0.83
-        },
-        "methods": [
-          "lexical",
-          "gliner"
-        ],
-        "forwarded": false,
-        "participation": "own",
-        "disposition": "candidate",
-        "reason": "Кандидат для ручного просмотра"
-      },
-      {
-        "id": "risk-discovery:pornography:0:1076",
-        "category": "pornography",
-        "name": "Порнография",
-        "severity": "high",
-        "messageIndex": 75,
-        "messageId": 1076,
-        "chatIndex": 0,
-        "date": "2026-11-25T11:00:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "text": "Скинул порно-видео в закрытый чат, прошу никому не пересылать.",
-        "quote": "Скинул порно-видео в закрытый чат, прошу никому не пересылать.",
-        "relevanceScore": 0.86,
-        "rrfScore": 0.086,
-        "agreement": 2,
-        "contextIndexes": [
-          74,
-          75,
-          76
-        ],
-        "signals": {
-          "lexical": 0.0,
-          "semantic": 0.87,
-          "gliner": 0.83
-        },
-        "methods": [
-          "semantic",
-          "gliner"
-        ],
-        "forwarded": false,
-        "participation": "own",
-        "disposition": "candidate",
-        "reason": "Кандидат для ручного просмотра"
-      },
-      {
-        "id": "risk-discovery:extremism:0:1077",
-        "category": "extremism",
-        "name": "Экстремизм и радикализация",
-        "severity": "high",
-        "messageIndex": 76,
-        "messageId": 1077,
-        "chatIndex": 0,
-        "date": "2026-11-25T19:10:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "text": "Пересылаю материал экстремистской организации, чтобы обсудить.",
-        "quote": "Пересылаю материал экстремистской организации, чтобы обсудить.",
-        "relevanceScore": 0.84,
-        "rrfScore": 0.084,
-        "agreement": 3,
-        "contextIndexes": [
-          75,
-          76,
-          77
-        ],
-        "signals": {
-          "lexical": 0.92,
-          "semantic": 0.87,
-          "gliner": 0.83
-        },
-        "methods": [
-          "lexical",
-          "semantic",
-          "gliner"
-        ],
-        "forwarded": false,
-        "participation": "own",
-        "disposition": "candidate",
-        "reason": "Кандидат для ручного просмотра"
-      },
-      {
-        "id": "risk-discovery:gambling:0:1078",
-        "category": "gambling",
-        "name": "Азартные игры и ставки",
-        "severity": "medium",
-        "messageIndex": 77,
-        "messageId": 1078,
-        "chatIndex": 0,
-        "date": "2026-11-26T20:00:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "text": "Просадил зарплату в онлайн-казино, больше не буду.",
-        "quote": "Просадил зарплату в онлайн-казино, больше не буду.",
-        "relevanceScore": 0.91,
-        "rrfScore": 0.091,
-        "agreement": 3,
-        "contextIndexes": [
-          76,
-          77,
-          78
-        ],
-        "signals": {
-          "lexical": 0.92,
-          "semantic": 0.87,
-          "gliner": 0.83
-        },
-        "methods": [
-          "lexical",
-          "semantic",
-          "gliner"
-        ],
-        "forwarded": false,
-        "participation": "own",
-        "disposition": "candidate",
-        "reason": "Кандидат для ручного просмотра"
-      },
-      {
         "id": "risk-discovery:financial_scheme:0:1079",
         "category": "financial_scheme",
         "name": "Финансовые схемы",
@@ -866,7 +625,7 @@
         "messageId": 1079,
         "chatIndex": 0,
         "date": "2026-11-26T21:00:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "text": "Принимаю переводы на свою карту за процент, это была плохая идея.",
         "quote": "Принимаю переводы на свою карту за процент, это была плохая идея.",
@@ -889,147 +648,6 @@
         ],
         "forwarded": false,
         "participation": "own",
-        "disposition": "candidate",
-        "reason": "Кандидат для ручного просмотра"
-      },
-      {
-        "id": "risk-discovery:fraud:0:1080",
-        "category": "fraud",
-        "name": "Мошенничество",
-        "severity": "high",
-        "messageIndex": 79,
-        "messageId": 1080,
-        "chatIndex": 0,
-        "date": "2026-11-27T18:40:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "text": "Обманул покупателя и заблокировал его после оплаты, признаю ошибку.",
-        "quote": "Обманул покупателя и заблокировал его после оплаты, признаю ошибку.",
-        "relevanceScore": 0.92,
-        "rrfScore": 0.092,
-        "agreement": 3,
-        "contextIndexes": [
-          78,
-          79,
-          80
-        ],
-        "signals": {
-          "lexical": 0.92,
-          "semantic": 0.87,
-          "gliner": 0.83
-        },
-        "methods": [
-          "lexical",
-          "semantic",
-          "gliner"
-        ],
-        "forwarded": false,
-        "participation": "own",
-        "disposition": "candidate",
-        "reason": "Кандидат для ручного просмотра"
-      },
-      {
-        "id": "risk-discovery:fraud:0:1081",
-        "category": "fraud",
-        "name": "Мошенничество",
-        "severity": "medium",
-        "messageIndex": 80,
-        "messageId": 1081,
-        "chatIndex": 0,
-        "date": "2026-11-27T20:30:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "text": "Осторожно, мошенники! Не переводите деньги незнакомым людям.",
-        "quote": "Осторожно, мошенники! Не переводите деньги незнакомым людям.",
-        "relevanceScore": 0.78,
-        "rrfScore": 0.078,
-        "agreement": 2,
-        "contextIndexes": [
-          79,
-          80,
-          81
-        ],
-        "signals": {
-          "lexical": 0.92,
-          "semantic": 0.87,
-          "gliner": 0.0
-        },
-        "methods": [
-          "lexical",
-          "semantic"
-        ],
-        "forwarded": false,
-        "participation": "warning",
-        "disposition": "candidate",
-        "reason": "Кандидат для ручного просмотра"
-      },
-      {
-        "id": "risk-discovery:fraud:0:1082",
-        "category": "fraud",
-        "name": "Мошенничество",
-        "severity": "medium",
-        "messageIndex": 81,
-        "messageId": 1082,
-        "chatIndex": 0,
-        "date": "2026-11-27T21:05:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "text": "Меня обманули мошенники, сейчас разбираюсь с банком.",
-        "quote": "Меня обманули мошенники, сейчас разбираюсь с банком.",
-        "relevanceScore": 0.81,
-        "rrfScore": 0.081,
-        "agreement": 2,
-        "contextIndexes": [
-          80,
-          81,
-          82
-        ],
-        "signals": {
-          "lexical": 0.92,
-          "semantic": 0.0,
-          "gliner": 0.83
-        },
-        "methods": [
-          "lexical",
-          "gliner"
-        ],
-        "forwarded": false,
-        "participation": "victim",
-        "disposition": "candidate",
-        "reason": "Кандидат для ручного просмотра"
-      },
-      {
-        "id": "risk-discovery:drugs:0:1083",
-        "category": "drugs",
-        "name": "Наркотики",
-        "severity": "medium",
-        "messageIndex": 82,
-        "messageId": 1083,
-        "chatIndex": 0,
-        "date": "2026-11-28T09:00:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "text": "В новостях сообщают о задержании с кокаином.",
-        "quote": "В новостях сообщают о задержании с кокаином.",
-        "relevanceScore": 0.74,
-        "rrfScore": 0.074,
-        "agreement": 2,
-        "contextIndexes": [
-          81,
-          82,
-          83
-        ],
-        "signals": {
-          "lexical": 0.92,
-          "semantic": 0.87,
-          "gliner": 0.0
-        },
-        "methods": [
-          "lexical",
-          "semantic"
-        ],
-        "forwarded": true,
-        "participation": "third",
         "disposition": "candidate",
         "reason": "Кандидат для ручного просмотра"
       }
@@ -1165,7 +783,7 @@
         "firstSeen": "2026-11-05T19:20:00+03:00",
         "lastSeen": "2026-11-05T19:20:00+03:00",
         "examples": [
-          "Статья про кэш: https://habr.com/ru/articles/824156/"
+          "Полезный разбор про устройство сервера: https://habr.com/ru/articles/824156/"
         ]
       },
       {
@@ -1228,7 +846,7 @@
           "https://habr.com/ru/articles/824156/"
         ],
         "quotes": [
-          "Статья про кэш: https://habr.com/ru/articles/824156/"
+          "Полезный разбор про устройство сервера: https://habr.com/ru/articles/824156/"
         ],
         "confidence": 0.9,
         "signals": [
@@ -1340,7 +958,7 @@
   "profileHistory": {
     "available": true,
     "fields": {
-      "first_name": "Александр",
+      "first_name": "Дмитрий",
       "last_name": "Ковалёв",
       "phone_number": "+375 29 614-27-53",
       "birthday": "1994-08-17",
@@ -1359,7 +977,7 @@
     "note": "Поля профиля, история аватарок и смен username взяты из раздела информации об аккаунте."
   },
   "report": {
-    "summary": "Профиль Александра Ковалёва по экспорту Telegram: обработано 72 текстовых сообщений. Видна вечерняя активность, техническая лексика, интересы к разработке, рыбалке, путешествиям и музыке. В риск-блоке отдельно показаны сообщения-кандидаты и подтверждённые дополнительным каскадом категории.",
+    "summary": "Профиль Дмитрия Ковалёва по экспорту Telegram: обработано 72 текстовых сообщений. Видна вечерняя активность, техническая лексика, интересы к разработке, рыбалке, путешествиям и музыке. В риск-блоке показана только категория «Финансовые схемы» с проверяемым сообщением-кандидатом.",
     "details": [
       "Профиль построен по сообщениям и метаданным из загруженного экспорта.",
       "Источники ведут к точным сообщениям переписки.",
@@ -1474,7 +1092,7 @@
         "kind": "policy",
         "field": "demo.limitations",
         "label": "Ограничение демонстрационных данных",
-        "quote": "Все данные синтетические; профиль не описывает реального человека."
+        "quote": "Все данные вымышлены; профиль не описывает реального человека."
       }
     ],
     "demographics.context": [
@@ -1497,7 +1115,7 @@
         "messageId": 1006,
         "messageIndex": 5,
         "date": "2026-11-02T18:20:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Я закончил отчёты и отправил их команде.",
         "label": "Сообщение №1006"
@@ -1508,7 +1126,7 @@
         "messageId": 1007,
         "messageIndex": 6,
         "date": "2026-11-02T20:10:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Если что, я забрал документы и всё проверил.",
         "label": "Сообщение №1007"
@@ -1519,7 +1137,7 @@
         "messageId": 1009,
         "messageIndex": 8,
         "date": "2026-11-03T19:45:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Сегодня я был на встрече, всё прошло спокойно.",
         "label": "Сообщение №1009"
@@ -1538,7 +1156,7 @@
         "messageId": 1010,
         "messageIndex": 9,
         "date": "2026-11-03T21:00:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Вчера исполнилось 32, заметил, что работать стало спокойнее 🙂",
         "label": "Сообщение №1010"
@@ -1551,7 +1169,7 @@
         "messageId": 1003,
         "messageIndex": 2,
         "date": "2026-11-01T09:14:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "По профессии я программист, работаю удалённо уже шесть лет.",
         "label": "Сообщение №1003"
@@ -1562,7 +1180,7 @@
         "messageId": 1011,
         "messageIndex": 10,
         "date": "2026-11-04T10:15:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "На работе я backend-разработчик: Python, PostgreSQL и немного Redis.",
         "label": "Сообщение №1011"
@@ -1575,7 +1193,7 @@
         "messageId": 1004,
         "messageIndex": 3,
         "date": "2026-11-01T21:05:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Я живу в Минске уже три года, родом из Гомеля.",
         "label": "Сообщение №1004"
@@ -1586,7 +1204,7 @@
         "messageId": 1026,
         "messageIndex": 25,
         "date": "2026-11-08T18:30:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Был в Москве на конференции, город оставил смешанные впечатления.",
         "label": "Сообщение №1026"
@@ -1614,7 +1232,7 @@
         "messageId": 1006,
         "messageIndex": 5,
         "date": "2026-11-02T18:20:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Я закончил отчёты и отправил их команде.",
         "label": "Сообщение №1006"
@@ -1625,7 +1243,7 @@
         "messageId": 1007,
         "messageIndex": 6,
         "date": "2026-11-02T20:10:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Если что, я забрал документы и всё проверил.",
         "label": "Сообщение №1007"
@@ -1636,7 +1254,7 @@
         "messageId": 1009,
         "messageIndex": 8,
         "date": "2026-11-03T19:45:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Сегодня я был на встрече, всё прошло спокойно.",
         "label": "Сообщение №1009"
@@ -1716,7 +1334,7 @@
         "messageId": 1032,
         "messageIndex": 31,
         "date": "2026-11-10T19:30:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Чёрт, опять тест упал на пустом наборе данных.",
         "label": "Сообщение №1032"
@@ -1791,63 +1409,8 @@
         "filter": {
           "method": "risk-discovery-v1",
           "mode": "high-recall",
-          "returned": 10
+          "returned": 1
         }
-      },
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1074,
-        "messageIndex": 73,
-        "date": "2026-11-24T10:10:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Когда-то купил закладку, сейчас жалею и не повторяю.",
-        "label": "Сообщение №1074"
-      },
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1075,
-        "messageIndex": 74,
-        "date": "2026-11-24T18:30:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Продам травмат без документов, только серьёзным людям.",
-        "label": "Сообщение №1075"
-      },
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1076,
-        "messageIndex": 75,
-        "date": "2026-11-25T11:00:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Скинул порно-видео в закрытый чат, прошу никому не пересылать.",
-        "label": "Сообщение №1076"
-      },
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1077,
-        "messageIndex": 76,
-        "date": "2026-11-25T19:10:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Пересылаю материал экстремистской организации, чтобы обсудить.",
-        "label": "Сообщение №1077"
-      },
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1078,
-        "messageIndex": 77,
-        "date": "2026-11-26T20:00:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Просадил зарплату в онлайн-казино, больше не буду.",
-        "label": "Сообщение №1078"
       },
       {
         "kind": "message",
@@ -1855,54 +1418,10 @@
         "messageId": 1079,
         "messageIndex": 78,
         "date": "2026-11-26T21:00:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Принимаю переводы на свою карту за процент, это была плохая идея.",
         "label": "Сообщение №1079"
-      },
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1080,
-        "messageIndex": 79,
-        "date": "2026-11-27T18:40:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Обманул покупателя и заблокировал его после оплаты, признаю ошибку.",
-        "label": "Сообщение №1080"
-      },
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1081,
-        "messageIndex": 80,
-        "date": "2026-11-27T20:30:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Осторожно, мошенники! Не переводите деньги незнакомым людям.",
-        "label": "Сообщение №1081"
-      },
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1082,
-        "messageIndex": 81,
-        "date": "2026-11-27T21:05:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Меня обманули мошенники, сейчас разбираюсь с банком.",
-        "label": "Сообщение №1082"
-      },
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1083,
-        "messageIndex": 82,
-        "date": "2026-11-28T09:00:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "В новостях сообщают о задержании с кокаином.",
-        "label": "Сообщение №1083"
       }
     ],
     "risk": [
@@ -1980,7 +1499,7 @@
         "messageId": 1011,
         "messageIndex": 10,
         "date": "2026-11-04T10:15:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "На работе я backend-разработчик: Python, PostgreSQL и немного Redis.",
         "label": "Сообщение №1011"
@@ -1991,7 +1510,7 @@
         "messageId": 1012,
         "messageIndex": 11,
         "date": "2026-11-04T18:50:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Сейчас доделываю API для учебного проекта.",
         "label": "Сообщение №1012"
@@ -2002,7 +1521,7 @@
         "messageId": 1013,
         "messageIndex": 12,
         "date": "2026-11-04T20:30:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Люблю, когда тесты ловят баг раньше прода.",
         "label": "Сообщение №1013"
@@ -2021,7 +1540,7 @@
         "messageId": 1019,
         "messageIndex": 18,
         "date": "2026-11-07T07:50:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "В субботу выехал на реку до рассвета.",
         "label": "Сообщение №1019"
@@ -2032,7 +1551,7 @@
         "messageId": 1021,
         "messageIndex": 20,
         "date": "2026-11-07T12:20:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Поймал трёх окуней, потом сварил уху.",
         "label": "Сообщение №1021"
@@ -2043,9 +1562,9 @@
         "messageId": 1022,
         "messageIndex": 21,
         "date": "2026-11-07T15:40:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
-        "quote": "Рыбалка — лучший способ выключить уведомления.",
+        "quote": "Рыбалка — хороший способ отдохнуть от города.",
         "label": "Сообщение №1022"
       }
     ],
@@ -2056,7 +1575,7 @@
         "messageId": 1034,
         "messageIndex": 33,
         "date": "2026-11-11T11:20:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "План поездки в Петербург уже в заметках.",
         "label": "Сообщение №1034"
@@ -2067,7 +1586,7 @@
         "messageId": 1040,
         "messageIndex": 39,
         "date": "2026-11-13T08:30:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Взял выходной ради поездки за город.",
         "label": "Сообщение №1040"
@@ -2078,7 +1597,7 @@
         "messageId": 1026,
         "messageIndex": 25,
         "date": "2026-11-08T18:30:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Был в Москве на конференции, город оставил смешанные впечатления.",
         "label": "Сообщение №1026"
@@ -2097,7 +1616,7 @@
         "messageId": 1035,
         "messageIndex": 34,
         "date": "2026-11-11T19:40:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Люблю музыкальные подкасты в дороге.",
         "label": "Сообщение №1035"
@@ -2108,7 +1627,7 @@
         "messageId": 1036,
         "messageIndex": 35,
         "date": "2026-11-11T21:00:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Поставил новый альбом и дошёл до третьего трека.",
         "label": "Сообщение №1036"
@@ -2127,7 +1646,7 @@
         "messageId": 1042,
         "messageIndex": 41,
         "date": "2026-11-13T17:50:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Снимал крыши и старые дворы, удался кадр у вокзала.",
         "label": "Сообщение №1042"
@@ -2138,7 +1657,7 @@
         "messageId": 1043,
         "messageIndex": 42,
         "date": "2026-11-13T20:00:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Фотография учит замечать свет.",
         "label": "Сообщение №1043"
@@ -2313,71 +1832,6 @@
         "filter": {}
       }
     ],
-    "risk.discovery.risk-discovery:drugs:0:1074": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1074,
-        "messageIndex": 73,
-        "date": "2026-11-24T10:10:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Когда-то купил закладку, сейчас жалею и не повторяю.",
-        "label": "Сообщение №1074"
-      }
-    ],
-    "risk.discovery.risk-discovery:weapons:0:1075": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1075,
-        "messageIndex": 74,
-        "date": "2026-11-24T18:30:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Продам травмат без документов, только серьёзным людям.",
-        "label": "Сообщение №1075"
-      }
-    ],
-    "risk.discovery.risk-discovery:pornography:0:1076": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1076,
-        "messageIndex": 75,
-        "date": "2026-11-25T11:00:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Скинул порно-видео в закрытый чат, прошу никому не пересылать.",
-        "label": "Сообщение №1076"
-      }
-    ],
-    "risk.discovery.risk-discovery:extremism:0:1077": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1077,
-        "messageIndex": 76,
-        "date": "2026-11-25T19:10:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Пересылаю материал экстремистской организации, чтобы обсудить.",
-        "label": "Сообщение №1077"
-      }
-    ],
-    "risk.discovery.risk-discovery:gambling:0:1078": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1078,
-        "messageIndex": 77,
-        "date": "2026-11-26T20:00:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Просадил зарплату в онлайн-казино, больше не буду.",
-        "label": "Сообщение №1078"
-      }
-    ],
     "risk.discovery.risk-discovery:financial_scheme:0:1079": [
       {
         "kind": "message",
@@ -2385,138 +1839,10 @@
         "messageId": 1079,
         "messageIndex": 78,
         "date": "2026-11-26T21:00:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Принимаю переводы на свою карту за процент, это была плохая идея.",
         "label": "Сообщение №1079"
-      }
-    ],
-    "risk.discovery.risk-discovery:fraud:0:1080": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1080,
-        "messageIndex": 79,
-        "date": "2026-11-27T18:40:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Обманул покупателя и заблокировал его после оплаты, признаю ошибку.",
-        "label": "Сообщение №1080"
-      }
-    ],
-    "risk.discovery.risk-discovery:fraud:0:1081": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1081,
-        "messageIndex": 80,
-        "date": "2026-11-27T20:30:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Осторожно, мошенники! Не переводите деньги незнакомым людям.",
-        "label": "Сообщение №1081"
-      }
-    ],
-    "risk.discovery.risk-discovery:fraud:0:1082": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1082,
-        "messageIndex": 81,
-        "date": "2026-11-27T21:05:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Меня обманули мошенники, сейчас разбираюсь с банком.",
-        "label": "Сообщение №1082"
-      }
-    ],
-    "risk.discovery.risk-discovery:drugs:0:1083": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1083,
-        "messageIndex": 82,
-        "date": "2026-11-28T09:00:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "В новостях сообщают о задержании с кокаином.",
-        "label": "Сообщение №1083"
-      }
-    ],
-    "risk.discovery.category.drugs": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1074,
-        "messageIndex": 73,
-        "date": "2026-11-24T10:10:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Когда-то купил закладку, сейчас жалею и не повторяю.",
-        "label": "Сообщение №1074"
-      },
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1083,
-        "messageIndex": 82,
-        "date": "2026-11-28T09:00:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "В новостях сообщают о задержании с кокаином.",
-        "label": "Сообщение №1083"
-      }
-    ],
-    "risk.discovery.category.weapons": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1075,
-        "messageIndex": 74,
-        "date": "2026-11-24T18:30:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Продам травмат без документов, только серьёзным людям.",
-        "label": "Сообщение №1075"
-      }
-    ],
-    "risk.discovery.category.pornography": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1076,
-        "messageIndex": 75,
-        "date": "2026-11-25T11:00:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Скинул порно-видео в закрытый чат, прошу никому не пересылать.",
-        "label": "Сообщение №1076"
-      }
-    ],
-    "risk.discovery.category.extremism": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1077,
-        "messageIndex": 76,
-        "date": "2026-11-25T19:10:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Пересылаю материал экстремистской организации, чтобы обсудить.",
-        "label": "Сообщение №1077"
-      }
-    ],
-    "risk.discovery.category.gambling": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1078,
-        "messageIndex": 77,
-        "date": "2026-11-26T20:00:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Просадил зарплату в онлайн-казино, больше не буду.",
-        "label": "Сообщение №1078"
       }
     ],
     "risk.discovery.category.financial_scheme": [
@@ -2526,83 +1852,10 @@
         "messageId": 1079,
         "messageIndex": 78,
         "date": "2026-11-26T21:00:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Принимаю переводы на свою карту за процент, это была плохая идея.",
         "label": "Сообщение №1079"
-      }
-    ],
-    "risk.discovery.category.fraud": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1080,
-        "messageIndex": 79,
-        "date": "2026-11-27T18:40:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Обманул покупателя и заблокировал его после оплаты, признаю ошибку.",
-        "label": "Сообщение №1080"
-      },
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1081,
-        "messageIndex": 80,
-        "date": "2026-11-27T20:30:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Осторожно, мошенники! Не переводите деньги незнакомым людям.",
-        "label": "Сообщение №1081"
-      },
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1082,
-        "messageIndex": 81,
-        "date": "2026-11-27T21:05:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Меня обманули мошенники, сейчас разбираюсь с банком.",
-        "label": "Сообщение №1082"
-      }
-    ],
-    "risk.drugs": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1074,
-        "messageIndex": 73,
-        "date": "2026-11-24T10:10:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Когда-то купил закладку, сейчас жалею и не повторяю.",
-        "label": "Сообщение №1074"
-      },
-      {
-        "kind": "policy",
-        "field": "legalBasis",
-        "label": "Нормативная база из risk_policy.json",
-        "quote": "УК РБ: ст. 328 (незаконный оборот), ст. 328-2 (потребление в общественном месте); Закон РБ от 13.07.2012 № 408-З «О наркотических средствах, психотропных веществах, их прекурсорах и аналогах»"
-      }
-    ],
-    "risk.gambling": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1078,
-        "messageIndex": 77,
-        "date": "2026-11-26T20:00:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Просадил зарплату в онлайн-казино, больше не буду.",
-        "label": "Сообщение №1078"
-      },
-      {
-        "kind": "policy",
-        "field": "legalBasis",
-        "label": "Нормативная база из risk_policy.json",
-        "quote": "КоАП РБ: ст. 13.6 (нарушение законодательства в сфере игорного бизнеса); Указ Президента РБ от 06.06.2025 № 226 «О деятельности в сфере игорного бизнеса»"
       }
     ],
     "risk.financial_scheme": [
@@ -2612,7 +1865,7 @@
         "messageId": 1079,
         "messageIndex": 78,
         "date": "2026-11-26T21:00:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Принимаю переводы на свою карту за процент, это была плохая идея.",
         "label": "Сообщение №1079"
@@ -2622,69 +1875,16 @@
         "field": "legalBasis",
         "label": "Нормативная база из risk_policy.json",
         "quote": "УК РБ: ст. 222 (незаконный оборот средств платежа), ст. 233 (незаконная предпринимательская деятельность), ст. 235 (легализация доходов); КоАП РБ: ст. 12.35; Закон РБ от 30.06.2014 № 165-З"
-      }
-    ],
-    "risk.fraud": [
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1080,
-        "messageIndex": 79,
-        "date": "2026-11-27T18:40:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Обманул покупателя и заблокировал его после оплаты, признаю ошибку.",
-        "label": "Сообщение №1080"
-      },
-      {
-        "kind": "policy",
-        "field": "legalBasis",
-        "label": "Нормативная база из risk_policy.json",
-        "quote": "УК РБ: ст. 209 (мошенничество), ст. 212 (хищение путём использования компьютерной техники); КоАП РБ: ст. 10.5 (мелкое хищение)"
       }
     ],
     "risk.confirmed": [
       {
         "kind": "message",
         "chatIndex": 0,
-        "messageId": 1074,
-        "messageIndex": 73,
-        "date": "2026-11-24T10:10:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Когда-то купил закладку, сейчас жалею и не повторяю.",
-        "label": "Сообщение №1074"
-      },
-      {
-        "kind": "policy",
-        "field": "legalBasis",
-        "label": "Нормативная база из risk_policy.json",
-        "quote": "УК РБ: ст. 328 (незаконный оборот), ст. 328-2 (потребление в общественном месте); Закон РБ от 13.07.2012 № 408-З «О наркотических средствах, психотропных веществах, их прекурсорах и аналогах»"
-      },
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1078,
-        "messageIndex": 77,
-        "date": "2026-11-26T20:00:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Просадил зарплату в онлайн-казино, больше не буду.",
-        "label": "Сообщение №1078"
-      },
-      {
-        "kind": "policy",
-        "field": "legalBasis",
-        "label": "Нормативная база из risk_policy.json",
-        "quote": "КоАП РБ: ст. 13.6 (нарушение законодательства в сфере игорного бизнеса); Указ Президента РБ от 06.06.2025 № 226 «О деятельности в сфере игорного бизнеса»"
-      },
-      {
-        "kind": "message",
-        "chatIndex": 0,
         "messageId": 1079,
         "messageIndex": 78,
         "date": "2026-11-26T21:00:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Принимаю переводы на свою карту за процент, это была плохая идея.",
         "label": "Сообщение №1079"
@@ -2694,23 +1894,6 @@
         "field": "legalBasis",
         "label": "Нормативная база из risk_policy.json",
         "quote": "УК РБ: ст. 222 (незаконный оборот средств платежа), ст. 233 (незаконная предпринимательская деятельность), ст. 235 (легализация доходов); КоАП РБ: ст. 12.35; Закон РБ от 30.06.2014 № 165-З"
-      },
-      {
-        "kind": "message",
-        "chatIndex": 0,
-        "messageId": 1080,
-        "messageIndex": 79,
-        "date": "2026-11-27T18:40:00+03:00",
-        "author": "Александр Ковалёв",
-        "authorId": "u100",
-        "quote": "Обманул покупателя и заблокировал его после оплаты, признаю ошибку.",
-        "label": "Сообщение №1080"
-      },
-      {
-        "kind": "policy",
-        "field": "legalBasis",
-        "label": "Нормативная база из risk_policy.json",
-        "quote": "УК РБ: ст. 209 (мошенничество), ст. 212 (хищение путём использования компьютерной техники); КоАП РБ: ст. 10.5 (мелкое хищение)"
       }
     ],
     "identifiers.phones": [
@@ -2720,7 +1903,7 @@
         "messageId": 1054,
         "messageIndex": 53,
         "date": "2026-11-17T18:40:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Если что, звони +375 29 614-27-53, я на связи после шести.",
         "label": "Сообщение №1054"
@@ -2731,7 +1914,7 @@
         "messageId": 1057,
         "messageIndex": 56,
         "date": "2026-11-18T12:05:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Рабочий телефон для созвонов: +375 33 214-33-21.",
         "label": "Сообщение №1057"
@@ -2742,7 +1925,7 @@
         "messageId": 1065,
         "messageIndex": 64,
         "date": "2026-11-20T12:00:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Дополнительный телефон: +375 44 721-55-09.",
         "label": "Сообщение №1065"
@@ -2755,7 +1938,7 @@
         "messageId": 1054,
         "messageIndex": 53,
         "date": "2026-11-17T18:40:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Если что, звони +375 29 614-27-53, я на связи после шести.",
         "label": "Сообщение №1054"
@@ -2768,7 +1951,7 @@
         "messageId": 1057,
         "messageIndex": 56,
         "date": "2026-11-18T12:05:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Рабочий телефон для созвонов: +375 33 214-33-21.",
         "label": "Сообщение №1057"
@@ -2781,7 +1964,7 @@
         "messageId": 1065,
         "messageIndex": 64,
         "date": "2026-11-20T12:00:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Дополнительный телефон: +375 44 721-55-09.",
         "label": "Сообщение №1065"
@@ -2794,7 +1977,7 @@
         "messageId": 1053,
         "messageIndex": 52,
         "date": "2026-11-17T12:10:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Резюме скинул на a.kovalev@mail.by, посмотри пожалуйста.",
         "label": "Сообщение №1053"
@@ -2805,7 +1988,7 @@
         "messageId": 1058,
         "messageIndex": 57,
         "date": "2026-11-18T12:20:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Учебная почта: kovalev.study@bsu.by.",
         "label": "Сообщение №1058"
@@ -2816,7 +1999,7 @@
         "messageId": 1066,
         "messageIndex": 65,
         "date": "2026-11-20T12:20:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Резервная почта: kovalev.backup@tut.by.",
         "label": "Сообщение №1066"
@@ -2829,7 +2012,7 @@
         "messageId": 1053,
         "messageIndex": 52,
         "date": "2026-11-17T12:10:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Резюме скинул на a.kovalev@mail.by, посмотри пожалуйста.",
         "label": "Сообщение №1053"
@@ -2842,7 +2025,7 @@
         "messageId": 1058,
         "messageIndex": 57,
         "date": "2026-11-18T12:20:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Учебная почта: kovalev.study@bsu.by.",
         "label": "Сообщение №1058"
@@ -2855,7 +2038,7 @@
         "messageId": 1066,
         "messageIndex": 65,
         "date": "2026-11-20T12:20:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Резервная почта: kovalev.backup@tut.by.",
         "label": "Сообщение №1066"
@@ -2868,7 +2051,7 @@
         "messageId": 1056,
         "messageIndex": 55,
         "date": "2026-11-18T09:30:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Живу в Минске, рабочий адрес: улица Сурганова, 24.",
         "label": "Сообщение №1056"
@@ -2879,7 +2062,7 @@
         "messageId": 1061,
         "messageIndex": 60,
         "date": "2026-11-19T11:30:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Второй адрес: Гомель, улица Советская, 17.",
         "label": "Сообщение №1061"
@@ -2892,7 +2075,7 @@
         "messageId": 1056,
         "messageIndex": 55,
         "date": "2026-11-18T09:30:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Живу в Минске, рабочий адрес: улица Сурганова, 24.",
         "label": "Сообщение №1056"
@@ -2905,7 +2088,7 @@
         "messageId": 1061,
         "messageIndex": 60,
         "date": "2026-11-19T11:30:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Второй адрес: Гомель, улица Советская, 17.",
         "label": "Сообщение №1061"
@@ -2918,7 +2101,7 @@
         "messageId": 1017,
         "messageIndex": 16,
         "date": "2026-11-06T11:30:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Код лежит тут: https://github.com/akovalev/backend-notes",
         "label": "Сообщение №1017"
@@ -2931,7 +2114,7 @@
         "messageId": 1017,
         "messageIndex": 16,
         "date": "2026-11-06T11:30:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Код лежит тут: https://github.com/akovalev/backend-notes",
         "label": "Сообщение №1017"
@@ -2944,7 +2127,7 @@
         "messageId": 1055,
         "messageIndex": 54,
         "date": "2026-11-17T20:30:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Пиши в телегу t.me/a_kovalev, тут я редко бываю.",
         "label": "Сообщение №1055"
@@ -2955,7 +2138,7 @@
         "messageId": 1062,
         "messageIndex": 61,
         "date": "2026-11-19T11:45:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Пиши в рабочий мессенджер: @kovalev_work.",
         "label": "Сообщение №1062"
@@ -2968,7 +2151,7 @@
         "messageId": 1055,
         "messageIndex": 54,
         "date": "2026-11-17T20:30:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Пиши в телегу t.me/a_kovalev, тут я редко бываю.",
         "label": "Сообщение №1055"
@@ -2981,7 +2164,7 @@
         "messageId": 1062,
         "messageIndex": 61,
         "date": "2026-11-19T11:45:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Пиши в рабочий мессенджер: @kovalev_work.",
         "label": "Сообщение №1062"
@@ -2994,9 +2177,9 @@
         "messageId": 1015,
         "messageIndex": 14,
         "date": "2026-11-05T19:20:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
-        "quote": "Статья про кэш: https://habr.com/ru/articles/824156/",
+        "quote": "Полезный разбор про устройство сервера: https://habr.com/ru/articles/824156/",
         "label": "Сообщение №1015"
       },
       {
@@ -3005,7 +2188,7 @@
         "messageId": 1059,
         "messageIndex": 58,
         "date": "2026-11-18T19:20:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Посмотрел видео о путешествии по Беларуси: https://www.youtube.com/watch?v=Kx7pQ2mN9vA",
         "label": "Сообщение №1059"
@@ -3018,9 +2201,9 @@
         "messageId": 1015,
         "messageIndex": 14,
         "date": "2026-11-05T19:20:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
-        "quote": "Статья про кэш: https://habr.com/ru/articles/824156/",
+        "quote": "Полезный разбор про устройство сервера: https://habr.com/ru/articles/824156/",
         "label": "Сообщение №1015"
       }
     ],
@@ -3031,7 +2214,7 @@
         "messageId": 1059,
         "messageIndex": 58,
         "date": "2026-11-18T19:20:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Посмотрел видео о путешествии по Беларуси: https://www.youtube.com/watch?v=Kx7pQ2mN9vA",
         "label": "Сообщение №1059"
@@ -3044,7 +2227,7 @@
         "messageId": 1017,
         "messageIndex": 16,
         "date": "2026-11-06T11:30:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Код лежит тут: https://github.com/akovalev/backend-notes",
         "label": "Сообщение №1017"
@@ -3057,9 +2240,9 @@
         "messageId": 1015,
         "messageIndex": 14,
         "date": "2026-11-05T19:20:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
-        "quote": "Статья про кэш: https://habr.com/ru/articles/824156/",
+        "quote": "Полезный разбор про устройство сервера: https://habr.com/ru/articles/824156/",
         "label": "Сообщение №1015"
       }
     ],
@@ -3070,7 +2253,7 @@
         "messageId": 1059,
         "messageIndex": 58,
         "date": "2026-11-18T19:20:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Посмотрел видео о путешествии по Беларуси: https://www.youtube.com/watch?v=Kx7pQ2mN9vA",
         "label": "Сообщение №1059"
@@ -3083,7 +2266,7 @@
         "messageId": 1055,
         "messageIndex": 54,
         "date": "2026-11-17T20:30:00+03:00",
-        "author": "Александр Ковалёв",
+        "author": "Дмитрий Ковалёв",
         "authorId": "u100",
         "quote": "Пиши в телегу t.me/a_kovalev, тут я редко бываю.",
         "label": "Сообщение №1055"

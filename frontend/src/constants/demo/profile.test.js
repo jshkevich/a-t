@@ -35,9 +35,7 @@ describe('synthetic demo workspace', () => {
     expect(profileJson.identifiers.addresses.length).toBeGreaterThan(0);
     expect(profileJson.links.resources.length).toBeGreaterThanOrEqual(4);
     expect(profileJson.riskCategories.length).toBeGreaterThan(0);
-    expect(new Set(profileJson.riskDiscovery.hits.map((hit) => hit.category))).toEqual(new Set([
-      'drugs', 'weapons', 'pornography', 'extremism', 'gambling', 'financial_scheme', 'fraud',
-    ]));
+    expect(new Set(profileJson.riskDiscovery.hits.map((hit) => hit.category))).toEqual(new Set(['financial_scheme']));
   });
 
   it('resolves every saved message source to the exact synthetic export message', () => {
@@ -67,19 +65,18 @@ describe('synthetic demo workspace', () => {
     expect(profileJson.reportSources['risk.discovery'][0].count).toBe(profileJson.riskDiscovery.scannedCorpusIndexes.length);
   });
 
-  it('resolves every discovery hit and keeps forwarded/warning/victim candidates', () => {
+  it('resolves every discovery hit and keeps only the financial_scheme category', () => {
     for (const hit of profileJson.riskDiscovery.hits) {
       const message = exportJson.chats.list[hit.chatIndex].messages[hit.messageIndex];
       expect(String(message.id)).toBe(String(hit.messageId));
       expect(textOf(message)).toContain(hit.quote);
       expect(profileJson.reportSources[`risk.discovery.${hit.id}`]?.[0]?.messageId).toBe(hit.messageId);
     }
-    expect(profileJson.riskDiscovery.hits.some((hit) => hit.forwarded)).toBe(true);
-    expect(profileJson.riskDiscovery.hits.some((hit) => hit.participation === 'warning')).toBe(true);
-    expect(profileJson.riskDiscovery.hits.some((hit) => hit.participation === 'victim')).toBe(true);
-    expect(profileJson.reportSources['risk.discovery.category.fraud']).toHaveLength(3);
-    expect(profileJson.reportSources['risk.discovery']).toHaveLength(11);
-    expect(profileJson.reportSources['risk.confirmed']).toHaveLength(8);
+    expect(profileJson.riskDiscovery.hits).toHaveLength(1);
+    expect(new Set(profileJson.riskDiscovery.hits.map((hit) => hit.category))).toEqual(new Set(['financial_scheme']));
+    expect(profileJson.reportSources['risk.discovery.category.financial_scheme']).toHaveLength(1);
+    expect(profileJson.reportSources['risk.discovery']).toHaveLength(2);
+    expect(profileJson.reportSources['risk.confirmed']).toHaveLength(2);
   });
 
   it('provides several chats, participants and local attachment previews', () => {

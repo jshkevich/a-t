@@ -274,3 +274,21 @@ python tools/eval_risk_llm.py --json /tmp/ensemble2.json --compare /tmp/llm_only
 - Quality-режим с `scan_all=1` на публичной выборке ещё не замерен:
   именно эта комбинация раньше давала ложные категории у GLiNER. Перед
   защитой прогнать `tools/eval_risk_public.py` с теми же флагами.
+
+## Профиль для GPU с 12+ ГБ VRAM (RTX 3060 12 ГБ и выше)
+
+Если карта имеет 12+ ГБ VRAM, можно включить более точный LLM-адъюдикатор
+Qwen3.5-4B в NF4. Пик VRAM около 4,1 ГБ, точность участия на синтетическом
+наборе 1,00 (ECE 0,00) против 0,96 (ECE 0,12) у 2B bf16; в полном каскаде
+вердикты совпадают, а время примерно вдвое больше.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml \
+               -f docker-compose.quality.yml \
+               -f docker-compose.quality-12gb.yml up -d --build
+```
+
+Файл `docker-compose.quality-12gb.yml` добавляет `RISK_LLM_MODEL=Qwen/Qwen3.5-4B`,
+`RISK_LLM_QUANT=nf4` и `INSTALL_BITSANDBYTES=1`; ревизия 4B закреплена в
+`config.py`. Если карта занята или не хватает VRAM, уберите этот оверлей —
+останется quality-профиль с 2B.

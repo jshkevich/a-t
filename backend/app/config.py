@@ -14,6 +14,7 @@ _DEFAULT_MODEL_REVISIONS = {
     "hivetrace/gliner-guard-omni": "763f8aa9a7714dd2c3264f3751acdd5d854c5ac4",
     "Qwen/Qwen3Guard-Gen-0.6B": "fada3b2f655b89601929198343c94cd2f64d93cc",
     "Qwen/Qwen3.5-2B": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "Qwen/Qwen3.5-4B": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
     "DavidAU/Qwen3-0.6B-heretic-abliterated-uncensored": "cbde465c2d4f202a142b9247c9995127094d4ed4",
     "seara/rubert-tiny2-russian-sentiment": "ad9be38671d4444945734cce7cdaadacc5002cc4",
     "Horizon-Labs/multilingual-reranker-base": "7330f6d0b3f560af0c2b9a63820ea299a45fd91b",
